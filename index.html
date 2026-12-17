@@ -1,1302 +1,3026 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Caixa & Produção — Guaraná, Caldo, Doces & Salgados</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif']
-                    }
-                }
-            }
-        };
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0b1120;
-            color: #f8fafc;
-            -webkit-tap-highlight-color: transparent;
-            overflow-x: hidden;
-        }
-        .tab-desk-active {
-            color: #34d399;
-            border-bottom: 3px solid #34d399;
-            font-weight: 700;
-        }
-        .tab-mob-active {
-            color: #34d399;
-            font-weight: 700;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Caixa — Controle de Vendas, Fiado & Gastos</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — TEMA CLARO (PADRÃO) E TEMA ESCURO
+    ===================================================================== */
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ECFDF5;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --rose: #E11D48;
+      --rose-soft: #FFF1F2;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    body.dark {
+      --bg: #0B0F19;
+      --surface: #111827;
+      --surface-soft: #1E293B;
+      --border: #1F2937;
+      --border-strong: #334155;
+      --text: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #10B981;
+      --accent-hover: #34D399;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --rose: #FB7185;
+      --rose-soft: rgba(251, 113, 133, 0.12);
+      --blue: #60A5FA;
+      --blue-soft: rgba(96, 165, 250, 0.12);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      padding-bottom: 48px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       CONTAINER PRINCIPAL E MODO CELULAR
+    ===================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      transition: max-width 0.25s ease, padding 0.2s ease;
+    }
+
+    body.mobile-mode {
+      padding-bottom: 92px;
+    }
+
+    body.mobile-mode .app-shell {
+      max-width: 410px;
+      padding: 14px 12px 24px;
+    }
+
+    body.mobile-mode .drinks-grid,
+    body.mobile-mode .kpi-grid,
+    body.mobile-mode .form-row-2,
+    body.mobile-mode .form-row-3,
+    body.mobile-mode .fiado-summary-strip {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    body.mobile-mode .hero-balance {
+      font-size: 28px;
+    }
+
+    body.mobile-mode .tabs-desktop {
+      display: none;
+    }
+
+    /* =====================================================================
+       CABEÇALHO
+    ===================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-soft);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       RESUMO FINANCEIRO PRINCIPAL
+    ===================================================================== */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .hero-balance {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-top: 4px;
+    }
+
+    .hero-methods {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .hero-methods strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-name {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .kpi-val {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .text-emerald { color: var(--emerald); }
+    .text-amber { color: var(--amber); }
+    .text-rose { color: var(--rose); }
+
+    /* =====================================================================
+       ABAS DE NAVEGAÇÃO
+    ===================================================================== */
+    .tabs-desktop {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 9px 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bottom-nav {
+      display: none;
+    }
+
+    body.mobile-mode .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 386px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 6px;
+      box-shadow: var(--shadow-lg);
+      z-index: 40;
+    }
+
+    @media (max-width: 600px) {
+      body:not(.mobile-mode) {
+        padding-bottom: 84px;
+      }
+      body:not(.mobile-mode) .bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: 18px;
+        padding: 6px;
+        box-shadow: var(--shadow-lg);
+        z-index: 40;
+      }
+    }
+
+    .bottom-btn {
+      padding: 9px 6px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bottom-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       CARDS, SEÇÕES E FORMULÁRIOS
+    ===================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .drinks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .drinks-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .drink-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drink-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .drink-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .drink-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .drink-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+    }
+
+    .btn-soft {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-soft:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sell {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    body.dark .btn-sell {
+      color: #06281E;
+    }
+
+    .btn-sell:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    body.dark .btn-primary {
+      color: #06281E;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger-outline {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .preset-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .form-row-2,
+      .form-row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .fiado-preview-box {
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    /* =====================================================================
+       CONTAS / FIADO, GASTOS E HISTÓRICO
+    ===================================================================== */
+    .client-register-box {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .fiado-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .fiado-summary-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fiado-mini-kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .fiado-mini-kpi span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .fiado-mini-kpi strong {
+      font-size: 16px;
+      font-weight: 800;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .account-box {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .account-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .account-items {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .account-item-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .account-item-line:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .account-item-meta {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .account-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn-receive {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--emerald);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    body.dark .btn-receive {
+      color: #06281E;
+    }
+
+    .expense-highlight {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--rose-soft);
+      border: 1px solid rgba(225, 29, 72, 0.2);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .expense-highlight-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--rose);
+    }
+
+    .expense-highlight-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--rose);
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+    }
+
+    .list-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .list-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .tag-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .tag-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .tag-rose {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .list-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .list-amount {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-icon-del {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-icon-del:hover {
+      color: var(--rose);
+      background: var(--rose-soft);
+      border-color: rgba(225, 29, 72, 0.25);
+    }
+
+    .toolbar-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .toolbar-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       SOBREPOSIÇÃO COM DESFOQUE PARA MODO MANUTENÇÃO
+    ===================================================================== */
+    .maint-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(12px) saturate(120%);
+      -webkit-backdrop-filter: blur(12px) saturate(120%);
+    }
+
+    .maint-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .maint-image-box {
+      width: 100%;
+      max-height: 190px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .maint-image-box img {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .maint-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--amber-soft);
+      color: var(--amber);
+      margin-bottom: 10px;
+    }
+
+    .maint-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .maint-msg {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      max-width: 400px;
+      margin: 0 auto 18px;
+      line-height: 1.5;
+    }
+
+    /* =====================================================================
+       RODAPÉ DISCRETO (GATILHO ADMIN: 3 CLIQUES EM 2S)
+    ===================================================================== */
+    .subtle-footer {
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    .secret-trigger {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.55;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .secret-trigger:hover {
+      opacity: 0.9;
+    }
+
+    /* =====================================================================
+       MODAIS E TOAST
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .admin-section {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .admin-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .admin-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .admin-toggle-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .pin-error {
+      font-size: 12px;
+      color: var(--rose);
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 16px;
+      text-align: center;
+    }
+
+    /* =====================================================================
+       TELA DE LOGIN INICIAL (GUILHERME / LILI)
+    ===================================================================== */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .login-user-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .login-user-btn {
+      padding: 14px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .login-user-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-soft);
+    }
+
+    .login-user-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .login-user-name {
+      font-size: 15px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .login-user-role {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .fiado-client-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .fiado-client-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .fiado-quick-add {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: 1.6fr 0.7fr 0.9fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .fiado-quick-add {
+        grid-template-columns: 1fr 1fr;
+      }
+      .fiado-quick-add input:first-child {
+        grid-column: 1 / -1;
+      }
+      .fiado-quick-add button {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .fiado-history-mini {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .fiado-history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+  </style>
 </head>
-<body class="min-h-screen pb-24 md:pb-10">
+<body>
+  <datalist id="fiado-customers-datalist"></datalist>
 
-    <!-- Notificação Toast -->
-    <div id="toast" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 transform -translate-y-28 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-slate-900 border border-slate-700 text-white px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
-            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-xl shrink-0"></i>
-            <span id="toast-text" class="text-sm font-medium leading-snug">Pronto!</span>
-        </div>
+  <!-- Tela de Login Inicial -->
+  <div class="login-screen" id="login-screen" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="login-card">
+      <div class="hero-label">Entrar</div>
+      <h2 class="maint-title" id="login-title" style="text-align:left; margin-top:4px; margin-bottom:10px;">Quem está acessando?</h2>
+
+      <div class="login-user-grid">
+        <button type="button" class="login-user-btn selected" id="pick-user-guilherme" data-pick-user="guilherme">
+          <span class="login-user-name">Guilherme</span>
+        </button>
+        <button type="button" class="login-user-btn" id="pick-user-lili" data-pick-user="lili">
+          <span class="login-user-name">Lili</span>
+        </button>
+      </div>
+
+      <form id="form-login">
+        <button type="submit" class="btn-primary" id="btn-login-submit">Entrar como Guilherme</button>
+      </form>
     </div>
+  </div>
 
-    <!-- Modal de Confirmação -->
-    <div id="confirm-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-xl mb-4">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">Confirmar ação</h3>
-            <p id="confirm-desc" class="text-sm text-slate-300 mb-6 leading-relaxed">Deseja continuar?</p>
-            <div class="flex gap-3">
-                <button type="button" onclick="closeConfirmModal()" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
-                    Cancelar
-                </button>
-                <button type="button" id="confirm-ok-btn" class="flex-1 py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">
-                    Confirmar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal de Quantidade Personalizada de Bebidas Feitas -->
-    <div id="qty-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
-            <h3 id="qty-modal-title" class="text-lg font-bold text-white mb-1">Adicionar Feitos</h3>
-            <p id="qty-modal-sub" class="text-xs text-slate-400 mb-4">Digite quantas unidades você fez.</p>
-            <input type="number" id="qty-modal-input" min="1" max="999" placeholder="Ex: 10"
-                class="w-full text-center text-3xl font-extrabold py-4 px-4 rounded-2xl bg-slate-950 border-2 border-slate-700 text-white focus:border-emerald-400 focus:outline-none mb-5">
-            <div class="flex gap-3">
-                <button type="button" onclick="closeQtyModal()" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
-                    Cancelar
-                </button>
-                <button type="button" onclick="confirmQtyModal()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
-                    Adicionar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Cabeçalho e Resumo do Caixa no Topo -->
-    <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-amber-500 text-slate-950 flex items-center justify-center text-lg font-extrabold shrink-0">
-                    <i class="fa-solid fa-store"></i>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="font-extrabold text-base sm:text-xl text-white tracking-tight truncate">Caixa & Produção</h1>
-                    <p id="header-clock" class="text-xs text-slate-400 font-medium truncate">Carregando data e hora...</p>
-                </div>
-            </div>
-
-            <!-- Filtro Rápido: Hoje / Todos os dias / Data específica -->
-            <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1 rounded-2xl border border-slate-800">
-                <button type="button" id="mode-today" onclick="setPeriodMode('today')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">
-                    Hoje
-                </button>
-                <button type="button" id="mode-all" onclick="setPeriodMode('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">
-                    Todos os dias
-                </button>
-                <input type="date" id="mode-date-input" onchange="setCustomDate(this.value)" aria-label="Escolher data específica"
-                    class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 focus:border-emerald-400 focus:outline-none">
-            </div>
-        </div>
-
-        <!-- Faixa de Resumo do Caixa no Topo -->
-        <div class="bg-slate-950/90 border-t border-slate-800/80">
-            <div class="max-w-6xl mx-auto px-4 py-2.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs">
-                <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
-                    <span class="text-slate-400 block font-medium">Total Vendido</span>
-                    <strong id="top-total-vendido" class="text-emerald-400 font-extrabold text-sm sm:text-base">R$ 0,00</strong>
-                </div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
-                    <span class="text-slate-400 block font-medium">Valor Feito em Bebidas</span>
-                    <strong id="top-valor-bebidas" class="text-amber-400 font-extrabold text-sm sm:text-base">R$ 0,00</strong>
-                </div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
-                    <span class="text-slate-400 block font-medium">Gasto Diário de Hoje</span>
-                    <strong id="top-gasto-hoje" class="text-rose-300 font-extrabold text-sm sm:text-base">R$ 0,00</strong>
-                </div>
-                <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
-                    <span class="text-slate-400 block font-medium">Total de Gastos</span>
-                    <strong id="top-total-gastos" class="text-rose-400 font-extrabold text-sm sm:text-base">R$ 0,00</strong>
-                </div>
-                <div class="col-span-2 sm:col-span-1 bg-emerald-950/60 border border-emerald-500/30 rounded-xl px-3 py-2">
-                    <span class="text-emerald-200 block font-medium">Saldo Líquido</span>
-                    <strong id="top-saldo-liquido" class="text-white font-extrabold text-sm sm:text-base">R$ 0,00</strong>
-                </div>
-            </div>
-        </div>
-
-        <!-- Abas Desktop -->
-        <nav class="hidden md:block bg-slate-900 border-t border-slate-800/70">
-            <div class="max-w-6xl mx-auto px-4 flex gap-8">
-                <button type="button" onclick="switchTab('feitos')" id="desk-feitos" class="py-3.5 px-1 text-sm text-slate-400 hover:text-white flex items-center gap-2 tab-desk-active transition">
-                    <i class="fa-solid fa-mug-hot"></i> Feitos de Bebidas
-                </button>
-                <button type="button" onclick="switchTab('vendas')" id="desk-vendas" class="py-3.5 px-1 text-sm text-slate-400 hover:text-white flex items-center gap-2 transition">
-                    <i class="fa-solid fa-cash-register"></i> Vendas & Caixa
-                </button>
-                <button type="button" onclick="switchTab('gastos')" id="desk-gastos" class="py-3.5 px-1 text-sm text-slate-400 hover:text-white flex items-center gap-2 transition">
-                    <i class="fa-solid fa-receipt"></i> Gasto Diário
-                </button>
-                <button type="button" onclick="switchTab('resumo')" id="desk-resumo" class="py-3.5 px-1 text-sm text-slate-400 hover:text-white flex items-center gap-2 transition">
-                    <i class="fa-solid fa-file-lines"></i> WhatsApp & Backup
-                </button>
-            </div>
-        </nav>
+  <div class="app-shell">
+    <!-- Cabeçalho -->
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title" id="brand-title">Meu Caixa</h1>
+        <p class="brand-sub" id="brand-sub">Guaraná • Caldo de Cana • Salgados • Doces</p>
+      </div>
+      <div class="top-actions">
+        <span class="pill-btn" id="active-user-badge" title="Conta ativa">Guilherme</span>
+        <button type="button" class="pill-btn" id="btn-mobile-mode" title="Alternar layout para celular">
+          <span id="mobile-mode-label">Modo Celular</span>
+        </button>
+        <button type="button" class="pill-btn" id="btn-theme" title="Alternar tema claro ou escuro">
+          <span id="theme-label">Escuro</span>
+        </button>
+        <button type="button" class="pill-btn" id="btn-switch-user" title="Trocar de conta">Trocar</button>
+      </div>
     </header>
 
-    <!-- Conteúdo Principal -->
-    <main class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
-
-        <!-- ========================================================= -->
-        <!-- 1. FEITOS DE BEBIDAS (1 TOQUE + QUANTIDADE + VENDER 1)    -->
-        <!-- ========================================================= -->
-        <section id="view-feitos" class="space-y-5">
-            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-blender text-emerald-400"></i> Feitos de Bebidas
-                    </h2>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                        Anote quantos Guaranás (R$ 10 e R$ 8) e Caldos de Cana (R$ 7 e R$ 5) você fez, veja quanto vale em R$ e registre venda com 1 toque.
-                    </p>
-                </div>
-
-                <div class="flex items-center gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 shrink-0">
-                    <span class="text-[11px] font-bold text-slate-400 pl-2">Pgto Vender 1:</span>
-                    <button type="button" data-pay="Pix" onclick="setDrinkPayment('Pix')" class="drink-pay-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">Pix</button>
-                    <button type="button" data-pay="Dinheiro" onclick="setDrinkPayment('Dinheiro')" class="drink-pay-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">Dinheiro</button>
-                    <button type="button" data-pay="Cartão" onclick="setDrinkPayment('Cartão')" class="drink-pay-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">Cartão</button>
-                </div>
-            </div>
-
-            <div id="drinks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Renderizado via JS -->
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- 2. VENDAS & CAIXA                                         -->
-        <!-- ========================================================= -->
-        <section id="view-vendas" class="hidden space-y-6">
-            <form onsubmit="handleAddSale(event)" class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-                <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-plus-circle text-emerald-400"></i> Venda Rápida (Salgados, Doces e Outros)
-                </h2>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1.5">Tipo / Categoria</label>
-                        <select id="sale-cat" class="w-full py-3 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:border-emerald-400 focus:outline-none">
-                            <option value="Salgados">Salgados</option>
-                            <option value="Doces">Doces</option>
-                            <option value="Guaraná">Guaraná do Amazonas</option>
-                            <option value="Caldo de Cana">Caldo de Cana</option>
-                            <option value="Outros">Outros</option>
-                        </select>
-                    </div>
-
-                    <div class="lg:col-span-2">
-                        <label class="block text-xs font-bold text-slate-400 mb-1.5">Descrição</label>
-                        <input type="text" id="sale-desc" required placeholder="Ex: Coxinha, Pudim, Empada, Combo..."
-                            class="w-full py-3 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-emerald-400 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1.5">Valor Unit. (R$)</label>
-                        <input type="number" id="sale-price" step="0.01" min="0.01" required placeholder="0,00"
-                            class="w-full py-3 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold focus:border-emerald-400 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1.5">Quantidade</label>
-                        <input type="number" id="sale-qty" min="1" value="1" required
-                            class="w-full py-3 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold focus:border-emerald-400 focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-bold text-slate-400 mr-1">Pagamento:</span>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="sale-pay" value="Pix" checked class="peer sr-only">
-                            <span class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-950 border border-slate-700 text-slate-300 peer-checked:bg-emerald-500 peer-checked:text-slate-950 peer-checked:border-emerald-500 transition inline-block">Pix</span>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="sale-pay" value="Dinheiro" class="peer sr-only">
-                            <span class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-950 border border-slate-700 text-slate-300 peer-checked:bg-emerald-500 peer-checked:text-slate-950 peer-checked:border-emerald-500 transition inline-block">Dinheiro</span>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="sale-pay" value="Cartão" class="peer sr-only">
-                            <span class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-950 border border-slate-700 text-slate-300 peer-checked:bg-emerald-500 peer-checked:text-slate-950 peer-checked:border-emerald-500 transition inline-block">Cartão</span>
-                        </label>
-                    </div>
-
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-6 rounded-2xl text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                        <i class="fa-solid fa-check"></i> Registrar Venda
-                    </button>
-                </div>
-            </form>
-
-            <!-- Histórico de Vendas com Filtro e Excluir -->
-            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <div class="flex items-center gap-2">
-                        <h3 class="font-bold text-white text-base">Histórico de Vendas</h3>
-                        <span id="sales-count-badge" class="text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full">0 venda(s)</span>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <select id="sales-filter-cat" onchange="renderAll()" class="py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-slate-200 focus:border-emerald-400 focus:outline-none">
-                            <option value="all">Todas categorias</option>
-                            <option value="Guaraná">Guaraná</option>
-                            <option value="Caldo de Cana">Caldo de Cana</option>
-                            <option value="Salgados">Salgados</option>
-                            <option value="Doces">Doces</option>
-                            <option value="Outros">Outros</option>
-                        </select>
-                        <input type="text" id="sales-search" oninput="renderAll()" placeholder="Buscar item ou pagamento..."
-                            class="py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:border-emerald-400 focus:outline-none">
-                    </div>
-                </div>
-
-                <div id="sales-history" class="divide-y divide-slate-800">
-                    <!-- Renderizado via JS -->
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- 3. GASTO DIÁRIO (DESTAQUE DO DIA)                         -->
-        <!-- ========================================================= -->
-        <section id="view-gastos" class="hidden space-y-6">
-            <!-- Destaque do Gasto Diário de Hoje -->
-            <div class="bg-gradient-to-br from-rose-950/70 via-slate-900 to-slate-900 border border-rose-500/35 rounded-3xl p-5">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30 px-3 py-1 rounded-full">
-                            <i class="fa-solid fa-calendar-day"></i> Gasto Diário de Hoje
-                        </span>
-                        <h2 id="daily-expense-today-total" class="text-3xl font-extrabold text-white mt-2">R$ 0,00</h2>
-                        <p id="daily-expense-today-meta" class="text-xs sm:text-sm text-slate-300 mt-1">0 gasto(s) hoje • Saldo líquido de hoje: R$ 0,00</p>
-                    </div>
-
-                    <!-- Atalhos Rápidos de 1 Toque do Gasto Diário -->
-                    <div class="space-y-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Lançamento Rápido de Hoje (1 Toque):</span>
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="openQuickDailyPreset('Gelo', 'Insumos')" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white transition active:scale-95">
-                                <i class="fa-solid fa-snowflake text-cyan-400 mr-1"></i> Gelo
-                            </button>
-                            <button type="button" onclick="openQuickDailyPreset('Cana', 'Matéria-prima')" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white transition active:scale-95">
-                                <i class="fa-solid fa-seedling text-emerald-400 mr-1"></i> Cana
-                            </button>
-                            <button type="button" onclick="openQuickDailyPreset('Copos', 'Embalagens')" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white transition active:scale-95">
-                                <i class="fa-solid fa-cup-straw text-amber-400 mr-1"></i> Copos
-                            </button>
-                            <button type="button" onclick="openQuickDailyPreset('Xarope', 'Matéria-prima')" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white transition active:scale-95">
-                                <i class="fa-solid fa-bottle-droplet text-purple-400 mr-1"></i> Xarope
-                            </button>
-                            <button type="button" onclick="openQuickDailyPreset('Gás / Insumos', 'Operacional')" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white transition active:scale-95">
-                                <i class="fa-solid fa-fire-flame-simple text-rose-400 mr-1"></i> Gás / Insumos
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Caixa de Valor Rápido ao Clicar num Atalho do Gasto Diário -->
-                <div id="quick-preset-box" class="hidden mt-4 pt-4 border-t border-rose-500/25 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
-                    <div class="flex-1">
-                        <label id="quick-preset-label" class="block text-xs font-bold text-rose-200 mb-1">Valor de Gelo hoje (R$)</label>
-                        <input type="number" id="quick-preset-amount" step="0.01" min="0.01" placeholder="Ex: 15,00"
-                            class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold focus:border-rose-400 focus:outline-none">
-                    </div>
-                    <div class="sm:w-40">
-                        <label class="block text-xs font-bold text-rose-200 mb-1">Pagamento</label>
-                        <select id="quick-preset-pay" class="w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:border-rose-400 focus:outline-none">
-                            <option value="Dinheiro">Dinheiro</option>
-                            <option value="Pix">Pix</option>
-                            <option value="Cartão">Cartão</option>
-                        </select>
-                    </div>
-                    <button type="button" onclick="confirmQuickDailyPreset()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-5 rounded-xl text-sm transition active:scale-95">
-                        Salvar Gasto de Hoje
-                    </button>
-                    <button type="button" onclick="cancelQuickDailyPreset()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-2.5 px-4 rounded-xl text-sm transition">
-                        Cancelar
-                    </button>
-                </div>
-            </div>
-
-            <!-- Formulário Simples de Gasto Diário -->
-            <form onsubmit="handleAddExpense(event)" class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-minus-circle text-rose-400"></i> Novo Gasto Diário
-                </h3>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div class="lg:col-span-2">
-                        <label class="block text-xs font-bold text-slate-400 mb-1.5">Descrição</label>
-                        <input type="text" id="exp-desc" required placeholder="Ex: Compra de gelo, cana, óleo..."
-                            class="w-full py-3 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-rose-400 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1.5">Categoria</label>
-                        <select id="exp-cat" class="w-full py-3 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:border-rose-400 focus:outline-none">
-                            <option value="Insumos">Insumos</option>
-                            <option value="Matéria-prima">Matéria-prima</option>
-                            <option value="Embalagens">Embalagens</option>
-                            <option value="Operacional">Operacional</option>
-                            <option value="Outros">Outros</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1.5">Valor (R$)</label>
-                        <input type="number" id="exp-amount" step="0.01" min="0.01" required placeholder="0,00"
-                            class="w-full py-3 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold focus:border-rose-400 focus:outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-400 mb-1.5">Data</label>
-                        <input type="date" id="exp-date" required
-                            class="w-full py-3 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-semibold focus:border-rose-400 focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                    <div class="flex items-center gap-2">
-                        <label class="text-xs font-bold text-slate-400">Pagamento:</label>
-                        <select id="exp-pay" class="py-2.5 px-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-bold focus:border-rose-400 focus:outline-none">
-                            <option value="Dinheiro">Dinheiro</option>
-                            <option value="Pix">Pix</option>
-                            <option value="Cartão">Cartão</option>
-                        </select>
-                    </div>
-
-                    <button type="submit" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 px-6 rounded-2xl text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                        <i class="fa-solid fa-plus"></i> Salvar Gasto
-                    </button>
-                </div>
-            </form>
-
-            <!-- Histórico de Gastos -->
-            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-bold text-white text-base">Histórico de Gastos</h3>
-                    <span id="exp-count-badge" class="text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 px-3 py-1 rounded-full">0 gasto(s)</span>
-                </div>
-                <div id="exp-history" class="divide-y divide-slate-800">
-                    <!-- Renderizado via JS -->
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- 4. WHATSAPP, BACKUP JSON E ZERAR DIA                      -->
-        <!-- ========================================================= -->
-        <section id="view-resumo" class="hidden space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-                    <h3 class="font-bold text-white text-base flex items-center gap-2">
-                        <i class="fa-brands fa-whatsapp text-emerald-400 text-xl"></i> Resumo para WhatsApp
-                    </h3>
-                    <p class="text-xs text-slate-400 leading-relaxed">
-                        Copie um resumo organizado com os feitos de bebidas, total vendido, gasto diário de hoje, total de gastos e saldo líquido.
-                    </p>
-                    <pre id="whatsapp-preview" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed max-h-72 overflow-y-auto"></pre>
-                    <button type="button" onclick="copyWhatsAppSummary()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-5 rounded-2xl text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                        <i class="fa-solid fa-copy"></i> Copiar Resumo do Dia para WhatsApp
-                    </button>
-                </div>
-
-                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col justify-between space-y-6">
-                    <div class="space-y-4">
-                        <h3 class="font-bold text-white text-base flex items-center gap-2">
-                            <i class="fa-solid fa-database text-amber-400"></i> Backup JSON e Controle do Dia
-                        </h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Seus dados ficam salvos localmente no navegador com proteção contra falhas. Exporte um arquivo JSON para guardar segurança ou importar em outro aparelho.
-                        </p>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <button type="button" onclick="exportBackupJson()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                                <i class="fa-solid fa-file-export text-emerald-400"></i> Exportar JSON
-                            </button>
-                            <button type="button" onclick="triggerImportJson()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                                <i class="fa-solid fa-file-import text-amber-400"></i> Importar JSON
-                            </button>
-                            <input type="file" id="import-json-file" accept=".json,application/json" onchange="handleImportJson(event)" class="hidden">
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-slate-800">
-                        <button type="button" onclick="askResetDay()" class="w-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 font-bold py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                            <i class="fa-solid fa-trash-can"></i> Zerar Dia (Hoje)
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Barra Inferior Mobile -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-30">
-        <div class="grid grid-cols-4 py-1.5">
-            <button type="button" onclick="switchTab('feitos')" id="mob-feitos" class="py-2 flex flex-col items-center justify-center gap-1 text-[11px] tab-mob-active transition">
-                <i class="fa-solid fa-mug-hot text-base"></i>
-                <span>Feitos</span>
-            </button>
-            <button type="button" onclick="switchTab('vendas')" id="mob-vendas" class="py-2 flex flex-col items-center justify-center gap-1 text-[11px] text-slate-400 transition">
-                <i class="fa-solid fa-cash-register text-base"></i>
-                <span>Vendas</span>
-            </button>
-            <button type="button" onclick="switchTab('gastos')" id="mob-gastos" class="py-2 flex flex-col items-center justify-center gap-1 text-[11px] text-slate-400 transition">
-                <i class="fa-solid fa-receipt text-base"></i>
-                <span>Gastos</span>
-            </button>
-            <button type="button" onclick="switchTab('resumo')" id="mob-resumo" class="py-2 flex flex-col items-center justify-center gap-1 text-[11px] text-slate-400 transition">
-                <i class="fa-solid fa-file-lines text-base"></i>
-                <span>Resumo</span>
-            </button>
+    <div id="main-workspace">
+      <!-- Resumo Principal -->
+      <section class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Saldo Líquido (Hoje)</div>
+            <div class="hero-balance tabular" id="kpi-saldo">R$ 0,00</div>
+          </div>
+          <div class="hero-methods tabular">
+            <span>Pix: <strong id="pay-pix">R$ 0,00</strong></span>
+            <span>•</span>
+            <span>Dinheiro: <strong id="pay-dinheiro">R$ 0,00</strong></span>
+            <span>•</span>
+            <span>Cartão: <strong id="pay-cartao">R$ 0,00</strong></span>
+          </div>
         </div>
-    </nav>
 
-    <script>
-        // =====================================================================
-        // PRODUTOS DE BEBIDAS CONFIGURADOS
-        // =====================================================================
-        const DRINKS = [
-            { id: 'guarana_10', name: 'Guaraná do Amazonas R$ 10', price: 10, badge: 'Guaraná', tone: 'amber' },
-            { id: 'guarana_8',  name: 'Guaraná do Amazonas R$ 8',  price: 8,  badge: 'Guaraná', tone: 'amber' },
-            { id: 'caldo_7',    name: 'Caldo de Cana R$ 7',        price: 7,  badge: 'Caldo',   tone: 'emerald' },
-            { id: 'caldo_5',    name: 'Caldo de Cana R$ 5',        price: 5,  badge: 'Caldo',   tone: 'emerald' }
-        ];
+        <div class="kpi-grid tabular">
+          <div class="kpi-item">
+            <div class="kpi-name">Vendido (Hoje)</div>
+            <div class="kpi-val text-emerald" id="kpi-vendido">R$ 0,00</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-name">Gasto (Hoje)</div>
+            <div class="kpi-val text-rose" id="kpi-gasto">R$ 0,00</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-name">Fiado Pendente</div>
+            <div class="kpi-val text-amber" id="kpi-fiado">R$ 0,00</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-name">Vendas Hoje</div>
+            <div class="kpi-val" id="kpi-vendas-qtd">0</div>
+          </div>
+        </div>
+      </section>
 
-        const STORAGE_KEY = 'comercio_caixa_feitos_v4';
+      <!-- Abas Desktop -->
+      <nav class="tabs-desktop" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="vendas">Vendas</button>
+        <button type="button" class="tab-btn" data-tab="fiado">Fiado</button>
+        <button type="button" class="tab-btn" data-tab="gastos">Gastos</button>
+        <button type="button" class="tab-btn" data-tab="caixa">Caixa</button>
+      </nav>
 
-        // Estado seguro em memória
-        const state = {
-            tab: 'feitos',
-            periodMode: 'today', // 'today' | 'all' | 'custom'
-            customDate: '',
-            drinkPayment: 'Pix',
-            made: [],      // { id, drinkId, qty, price, date, time }
-            sales: [],     // { id, drinkId, category, desc, unitPrice, qty, total, payment, date, time }
-            expenses: []   // { id, desc, category, amount, payment, date, time }
+      <!-- ABA 1: VENDAS DIRETA (SEM ESTOQUE) -->
+      <main id="tab-vendas">
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Bebidas — Venda Direta</h2>
+              <p class="section-sub">Toque para vender na hora, sem controle de estoque</p>
+            </div>
+          </div>
+          <div class="drinks-grid" id="drinks-grid"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Salgados, Doces &amp; Outros</h2>
+              <p class="section-sub">Toque em um atalho ou preencha abaixo</p>
+            </div>
+          </div>
+
+          <div class="presets-row" id="sale-presets"></div>
+
+          <form id="form-sale">
+            <div class="form-row-3">
+              <div class="field">
+                <label for="sale-desc">Item / Descrição</label>
+                <input type="text" id="sale-desc" placeholder="Ex: Coxinha, Empada..." required />
+              </div>
+              <div class="field">
+                <label for="sale-qty">Quantidade</label>
+                <input type="number" id="sale-qty" min="1" step="1" value="1" required />
+              </div>
+              <div class="field">
+                <label for="sale-price">Valor Unitário</label>
+                <input type="number" id="sale-price" min="0" step="0.01" placeholder="0,00" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="sale-pay">Pagamento</label>
+                <select id="sale-pay">
+                  <option value="Pix">Pix</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                  <option value="Cartão">Cartão</option>
+                  <option value="Fiado">Fiado (Conta do Cliente)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sale-customer">Cliente (se for Fiado)</label>
+                <input type="text" id="sale-customer" list="fiado-customers-datalist" placeholder="Ex: João da Silva" />
+              </div>
+            </div>
+
+            <div id="sale-fiado-preview" class="fiado-preview-box hidden"></div>
+
+            <button type="submit" class="btn-primary">Registrar Venda</button>
+          </form>
+        </section>
+      </main>
+
+      <!-- ABA 2: FIADO / CADASTRO DE CLIENTES E CONTAS -->
+      <main id="tab-fiado" class="hidden">
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Clientes do Fiado</h2>
+              <p class="section-sub">Cadastre o cliente e lance itens na conta direto no cartão dele</p>
+            </div>
+          </div>
+
+          <form id="form-register-client">
+            <div class="form-row-3">
+              <div class="field" style="margin-bottom:0;">
+                <label for="reg-client-name">Nome do Cliente</label>
+                <input type="text" id="reg-client-name" placeholder="Ex: João Pedro" required />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="reg-client-phone">Referência / Telefone</label>
+                <input type="text" id="reg-client-phone" placeholder="Ex: Vizinho / (84) 9..." />
+              </div>
+              <div class="field" style="margin-bottom:0; display:flex; align-items:flex-end;">
+                <button type="submit" class="btn-primary" style="padding:9px 12px;">+ Cadastrar Cliente</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="fiado-summary-strip tabular" style="margin-top:14px;">
+            <div class="fiado-mini-kpi">
+              <span>Total em Fiado</span>
+              <strong class="text-amber" id="fiado-tab-total">R$ 0,00</strong>
+            </div>
+            <div class="fiado-mini-kpi">
+              <span>Clientes</span>
+              <strong id="fiado-tab-clients">0</strong>
+            </div>
+            <div class="fiado-mini-kpi">
+              <span>Compras em Aberto</span>
+              <strong id="fiado-tab-items">0</strong>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label for="fiado-search">Buscar Cliente</label>
+            <input type="search" id="fiado-search" placeholder="Digite o nome do cliente..." />
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Contas Abertas por Cliente</h2>
+              <p class="section-sub" id="fiado-sub">0 cliente(s)</p>
+            </div>
+          </div>
+          <div id="fiado-list"></div>
+        </section>
+      </main>
+
+      <!-- ABA 3: GASTOS -->
+      <main id="tab-gastos" class="hidden">
+        <section class="card">
+          <div class="expense-highlight tabular">
+            <div>
+              <div class="expense-highlight-label">Gasto Diário (Hoje)</div>
+              <div class="expense-highlight-val" id="expense-today-total">R$ 0,00</div>
+            </div>
+            <div class="section-sub" id="expense-impact-text">0% das vendas de hoje</div>
+          </div>
+
+          <div class="presets-row" id="expense-presets"></div>
+
+          <form id="form-expense">
+            <div class="form-row-3">
+              <div class="field">
+                <label for="exp-desc">Descrição do Gasto</label>
+                <input type="text" id="exp-desc" placeholder="Ex: Gelo, Cana, Copos..." required />
+              </div>
+              <div class="field">
+                <label for="exp-amount">Valor</label>
+                <input type="number" id="exp-amount" min="0.01" step="0.01" placeholder="0,00" required />
+              </div>
+              <div class="field">
+                <label for="exp-date">Data</label>
+                <input type="date" id="exp-date" required />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">Salvar Gasto</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Gastos Registrados</h2>
+              <p class="section-sub" id="expenses-count-label">0 gasto(s)</p>
+            </div>
+            <div style="width:170px;">
+              <select id="exp-filter" style="width:100%; padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px;">
+                <option value="today">Hoje</option>
+                <option value="all">Todos os dias</option>
+              </select>
+            </div>
+          </div>
+          <div id="expenses-list"></div>
+        </section>
+      </main>
+
+      <!-- ABA 4: CAIXA & HISTÓRICO -->
+      <main id="tab-caixa" class="hidden">
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Fechamento &amp; Backup</h2>
+              <p class="section-sub">Compartilhe o resumo, salve backup ou encerre o dia</p>
+            </div>
+          </div>
+
+          <div class="toolbar-actions">
+            <button type="button" class="btn-outline" id="btn-copy-whatsapp">Copiar Resumo WhatsApp</button>
+            <button type="button" class="btn-outline" id="btn-export-json">Exportar Backup JSON</button>
+            <button type="button" class="btn-outline" id="btn-import-json-trigger">Importar Backup JSON</button>
+            <button type="button" class="btn-danger-outline" id="btn-reset-day">Resetar Dia</button>
+          </div>
+          <input type="file" id="import-json-file" accept=".json,application/json" class="hidden" />
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Histórico de Movimentações</h2>
+              <p class="section-sub" id="history-sub">Filtrado por hoje</p>
+            </div>
+          </div>
+
+          <div class="form-row-2" style="margin-bottom:8px;">
+            <div class="field" style="margin-bottom:0;">
+              <input type="search" id="hist-search" placeholder="Buscar item, cliente ou descrição..." />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <select id="hist-scope">
+                <option value="today">Somente Hoje</option>
+                <option value="all">Todo o Histórico</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="history-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Rodapé Discreto (Gatilho Admin: 3 cliques em 2s) -->
+    <footer class="subtle-footer">
+      <span id="secret-admin-trigger" class="secret-trigger">v3.4 • © 2026</span>
+    </footer>
+  </div>
+
+  <!-- Sobreposição em Manutenção com Fundo Desfocado -->
+  <div class="maint-overlay hidden" id="maintenance-screen" role="dialog" aria-modal="true" aria-labelledby="maint-title">
+    <div class="maint-card">
+      <div class="maint-image-box" id="maint-image-wrap">
+        <img id="maint-image" src="https://placehold.co/640x320/1E293B/F8FAFC?text=EM+MANUTEN%C3%87%C3%83O" alt="Imagem de manutenção" onerror="this.onerror=null;this.src='https://placehold.co/640x320/1E293B/F8FAFC?text=EM+MANUTEN%C3%87%C3%83O';" />
+      </div>
+      <div class="maint-badge">Modo Manutenção</div>
+      <h2 class="maint-title" id="maint-title">Em Manutenção</h2>
+      <p class="maint-msg" id="maint-message">Estamos em manutenção no momento. Voltamos já.</p>
+      <button type="button" class="btn-outline" id="btn-maint-switch-user" style="width:100%;">Trocar de Conta</button>
+    </div>
+  </div>
+
+  <!-- Navegação Inferior (Mobile / Modo Celular) -->
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button type="button" class="bottom-btn active" data-tab="vendas">Vendas</button>
+    <button type="button" class="bottom-btn" data-tab="fiado">Fiado</button>
+    <button type="button" class="bottom-btn" data-tab="gastos">Gastos</button>
+    <button type="button" class="bottom-btn" data-tab="caixa">Caixa</button>
+  </nav>
+
+  <!-- Modal: Receber / Abater Conta Fiado -->
+  <div class="modal-backdrop hidden" id="modal-receive-fiado">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Receber / Abater Conta</h3>
+        <button type="button" class="modal-close" data-close="modal-receive-fiado">✕</button>
+      </div>
+      <form id="form-receive-fiado">
+        <input type="hidden" id="rec-customer-key" />
+        <p class="section-sub" id="rec-customer-info" style="margin-bottom:12px;"></p>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="rec-amount">Valor Recebido</label>
+            <input type="number" id="rec-amount" min="0.01" step="0.01" required />
+          </div>
+          <div class="field">
+            <label for="rec-method">Forma de Pagamento</label>
+            <select id="rec-method">
+              <option value="Pix">Pix</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Cartão">Cartão</option>
+            </select>
+          </div>
+        </div>
+        <div id="rec-remaining-preview" class="section-sub" style="margin-bottom:12px;"></div>
+        <button type="submit" class="btn-primary">Confirmar Recebimento</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nova Conta / Adicionar Item no Fiado -->
+  <div class="modal-backdrop hidden" id="modal-new-account">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="new-acc-modal-title">Nova Conta / Adicionar Item no Fiado</h3>
+        <button type="button" class="modal-close" data-close="modal-new-account">✕</button>
+      </div>
+      <form id="form-new-account">
+        <div class="field">
+          <label for="acc-customer">Nome do Cliente (Quem pegou)</label>
+          <input type="text" id="acc-customer" list="fiado-customers-datalist" placeholder="Ex: Maria da Silva" required />
+        </div>
+        <div class="form-row-3">
+          <div class="field">
+            <label for="acc-desc">O que pegou</label>
+            <input type="text" id="acc-desc" placeholder="Ex: Caldo de Cana" required />
+          </div>
+          <div class="field">
+            <label for="acc-qty">Qtd</label>
+            <input type="number" id="acc-qty" min="1" step="1" value="1" required />
+          </div>
+          <div class="field">
+            <label for="acc-price">Valor Unit.</label>
+            <input type="number" id="acc-price" min="0.01" step="0.01" placeholder="0,00" required />
+          </div>
+        </div>
+        <div id="acc-debt-preview" class="section-sub" style="margin-bottom:12px;"></div>
+        <button type="submit" class="btn-primary">Salvar na Conta do Cliente</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: PIN do Painel Administrativo -->
+  <div class="modal-backdrop hidden" id="modal-admin-pin">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <h3 class="modal-title">Acesso Restrito</h3>
+        <button type="button" class="modal-close" data-close="modal-admin-pin">✕</button>
+      </div>
+      <form id="form-admin-pin">
+        <div class="field">
+          <label for="admin-pin-input">Digite o PIN</label>
+          <input type="password" id="admin-pin-input" inputmode="numeric" maxlength="12" placeholder="••••" required />
+          <div class="pin-error" id="admin-pin-error"></div>
+        </div>
+        <button type="submit" class="btn-primary">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Painel Administrativo -->
+  <div class="modal-backdrop hidden" id="modal-admin-panel">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Painel Administrativo</h3>
+        <button type="button" class="modal-close" data-close="modal-admin-panel">✕</button>
+      </div>
+
+      <!-- Identidade e Aparência -->
+      <div class="admin-section">
+        <div class="admin-section-title">Comércio &amp; Aparência</div>
+        <div class="field">
+          <label for="adm-brand-title">Nome do Comércio</label>
+          <input type="text" id="adm-brand-title" />
+        </div>
+        <div class="field">
+          <label for="adm-brand-sub">Subtítulo</label>
+          <input type="text" id="adm-brand-sub" />
+        </div>
+        <div class="form-row-3">
+          <div class="field" style="margin-bottom:0;">
+            <label for="adm-currency">Moeda</label>
+            <input type="text" id="adm-currency" maxlength="5" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="adm-default-theme">Tema Padrão</label>
+            <select id="adm-default-theme">
+              <option value="light">Claro</option>
+              <option value="dark">Escuro</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="adm-default-mobile">Layout Padrão</label>
+            <select id="adm-default-mobile">
+              <option value="normal">Normal</option>
+              <option value="mobile">Celular</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bebidas e Preços -->
+      <div class="admin-section">
+        <div class="admin-section-title">Bebidas, Preços &amp; Passo Rápido</div>
+        <div id="adm-drinks-container"></div>
+      </div>
+
+      <!-- Atalhos de Vendas -->
+      <div class="admin-section">
+        <div class="admin-section-title">Atalhos de Salgados &amp; Doces</div>
+        <div id="adm-sale-presets-list"></div>
+        <div class="admin-row" style="margin-top:8px;">
+          <input type="text" id="adm-new-sale-name" placeholder="Nome do atalho" style="flex:2; min-width:120px; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;" />
+          <input type="number" id="adm-new-sale-price" step="0.01" min="0" placeholder="Preço" style="width:88px; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;" />
+          <button type="button" class="btn-soft" id="btn-adm-add-sale-preset">+ Adicionar</button>
+        </div>
+      </div>
+
+      <!-- Atalhos de Gastos -->
+      <div class="admin-section">
+        <div class="admin-section-title">Atalhos de Gasto Diário</div>
+        <div id="adm-exp-presets-list"></div>
+        <div class="admin-row" style="margin-top:8px;">
+          <input type="text" id="adm-new-exp-name" placeholder="Nome do gasto" style="flex:2; min-width:120px; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;" />
+          <input type="number" id="adm-new-exp-amount" step="0.01" min="0" placeholder="Valor" style="width:88px; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;" />
+          <button type="button" class="btn-soft" id="btn-adm-add-exp-preset">+ Adicionar</button>
+        </div>
+      </div>
+
+      <!-- Regras do Caixa & Fiado -->
+      <div class="admin-section">
+        <div class="admin-section-title">Regras do Caixa &amp; Conta/Fiado</div>
+        <div class="admin-toggle-row">
+          <label><input type="checkbox" id="adm-require-customer" /> Exigir nome do cliente ao vender no Fiado</label>
+        </div>
+        <div class="admin-row" style="margin-top:6px;">
+          <span class="section-sub">Pagamento padrão das bebidas</span>
+          <select id="adm-default-pay" style="padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;">
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Cartão">Cartão</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Modo Manutenção -->
+      <div class="admin-section">
+        <div class="admin-section-title">Modo Manutenção (Desfoque + Imagem + Frase)</div>
+        <div class="admin-toggle-row">
+          <label><input type="checkbox" id="adm-maintenance-mode" /> Colocar aplicativo em manutenção</label>
+          <button type="button" class="btn-outline" id="btn-adm-toggle-maint-now" style="padding:6px 10px; font-size:11px;">Alternar Agora</button>
+        </div>
+        <div class="field" style="margin-top:6px;">
+          <label for="adm-maintenance-msg">Frase exibida na tela de manutenção</label>
+          <input type="text" id="adm-maintenance-msg" placeholder="Ex: Estamos em manutenção, voltamos em breve." />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="adm-maintenance-img">URL da Imagem na tela de manutenção</label>
+          <input type="text" id="adm-maintenance-img" placeholder="https://... ou deixe vazio para imagem padrão" />
+        </div>
+      </div>
+
+      <!-- PIN -->
+      <div class="admin-section">
+        <div class="admin-section-title">Segurança</div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="adm-new-pin">Novo PIN (deixe em branco para manter o atual)</label>
+          <input type="password" id="adm-new-pin" inputmode="numeric" maxlength="12" placeholder="Novo PIN" />
+        </div>
+      </div>
+
+      <!-- Manutenção de Dados -->
+      <div class="admin-section">
+        <div class="admin-section-title">Manutenção de Dados</div>
+        <div class="toolbar-actions" style="margin-bottom:0;">
+          <button type="button" class="btn-outline" id="btn-adm-clear-fiado">Zerar Todas as Contas Fiado</button>
+          <button type="button" class="btn-outline" id="btn-adm-reset-defaults">Restaurar Padrões</button>
+          <button type="button" class="btn-danger-outline" id="btn-adm-wipe-all" style="grid-column: 1 / -1;">Apagar Tudo</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="btn-adm-save">Salvar Alterações</button>
+    </div>
+  </div>
+
+  <!-- Toast de Confirmação -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'meu_caixa_v3_data';
+      var DEFAULT_MAINT_IMG = 'https://placehold.co/640x320/1E293B/F8FAFC?text=EM+MANUTEN%C3%87%C3%83O';
+
+      var DEFAULT_CONFIG = {
+        pin: '1234',
+        brandTitle: 'Meu Caixa',
+        brandSub: 'Guaraná • Caldo de Cana • Salgados • Doces',
+        currency: 'R$',
+        defaultTheme: 'light',
+        defaultMobile: false,
+        defaultDrinkPay: 'Pix',
+        requireCustomerOnFiado: true,
+        maintenanceMode: false,
+        maintenanceMessage: 'Estamos em manutenção no momento. Voltamos já.',
+        maintenanceImage: DEFAULT_MAINT_IMG,
+        drinks: [
+          { id: 'guarana_10', name: 'Guaraná (R$ 10)', price: 10, step: 5 },
+          { id: 'guarana_8',  name: 'Guaraná (R$ 8)',  price: 8,  step: 5 },
+          { id: 'caldo_7',    name: 'Caldo de Cana (R$ 7)', price: 7, step: 5 },
+          { id: 'caldo_5',    name: 'Caldo de Cana (R$ 5)', price: 5, step: 5 }
+        ],
+        salePresets: [
+          { name: 'Coxinha', price: 6 },
+          { name: 'Pastel', price: 7 },
+          { name: 'Empada', price: 6 },
+          { name: 'Doce', price: 4 }
+        ],
+        expensePresets: [
+          { name: 'Gelo', amount: 15 },
+          { name: 'Cana', amount: 40 },
+          { name: 'Copos', amount: 12 },
+          { name: 'Xarope', amount: 25 }
+        ]
+      };
+
+      function todayISO() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function nowTimeStr() {
+        var now = new Date();
+        return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      }
+
+      function formatDateBR(iso) {
+        if (!iso || typeof iso !== 'string') return '';
+        var parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function uid(prefix) {
+        return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function cloneDefault() {
+        return {
+          theme: DEFAULT_CONFIG.defaultTheme,
+          mobileMode: DEFAULT_CONFIG.defaultMobile,
+          config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+          clients: [],
+          sales: [],
+          expenses: []
         };
+      }
 
-        let confirmCallback = null;
-        let pendingQtyDrinkId = null;
-        let pendingPreset = null;
+      function loadStore() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return cloneDefault();
 
-        // =====================================================================
-        // DATA, HORA E FORMATAÇÃO
-        // =====================================================================
-        function getTodayISO() {
-            const d = new Date();
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const dd = String(d.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
-        }
-
-        function getTimeNow() {
-            return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        }
-
-        function formatBRL(val) {
-            const num = Number(val);
-            const safe = Number.isFinite(num) ? num : 0;
-            return safe.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        function uid() {
-            return `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-        }
-
-        function updateHeaderClock() {
-            try {
-                const now = new Date();
-                const dayStr = now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'short' });
-                const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                const el = document.getElementById('header-clock');
-                if (el) {
-                    el.textContent = `${dayStr.charAt(0).toUpperCase() + dayStr.slice(1)} • ${timeStr}`;
-                }
-            } catch (e) {
-                console.warn('Falha ao atualizar relógio:', e);
-            }
-        }
-
-        // =====================================================================
-        // ARMAZENAMENTO SEGURO (TRY/CATCH + FALLBACK)
-        // =====================================================================
-        function sanitizeArray(arr) {
-            return Array.isArray(arr) ? arr.filter(item => item && typeof item === 'object') : [];
-        }
-
-        function saveState() {
-            try {
-                const payload = JSON.stringify({
-                    made: state.made,
-                    sales: state.sales,
-                    expenses: state.expenses
-                });
-                localStorage.setItem(STORAGE_KEY, payload);
-            } catch (e) {
-                console.warn('localStorage indisponível ou bloqueado:', e);
-            }
-        }
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (!parsed || typeof parsed !== 'object') return;
-                state.made = sanitizeArray(parsed.made);
-                state.sales = sanitizeArray(parsed.sales);
-                state.expenses = sanitizeArray(parsed.expenses);
-            } catch (e) {
-                console.warn('Dados corrompidos ou inválidos no localStorage, usando estado limpo:', e);
-                state.made = [];
-                state.sales = [];
-                state.expenses = [];
-            }
-        }
-
-        // =====================================================================
-        // TOAST E MODAIS
-        // =====================================================================
-        function showToast(msg, type = 'ok') {
-            try {
-                const toast = document.getElementById('toast');
-                const icon = document.getElementById('toast-icon');
-                const text = document.getElementById('toast-text');
-                if (!toast || !icon || !text) return;
-
-                text.textContent = msg;
-                if (type === 'err') {
-                    icon.className = 'fa-solid fa-circle-xmark text-rose-400 text-xl shrink-0';
-                } else if (type === 'warn') {
-                    icon.className = 'fa-solid fa-triangle-exclamation text-amber-400 text-xl shrink-0';
-                } else {
-                    icon.className = 'fa-solid fa-circle-check text-emerald-400 text-xl shrink-0';
-                }
-
-                toast.classList.remove('-translate-y-28', 'opacity-0');
-                toast.classList.add('translate-y-0', 'opacity-100');
-
-                clearTimeout(window._toastTimer);
-                window._toastTimer = setTimeout(() => {
-                    toast.classList.remove('translate-y-0', 'opacity-100');
-                    toast.classList.add('-translate-y-28', 'opacity-0');
-                }, 2600);
-            } catch (e) {
-                console.warn('Toast error:', e);
-            }
-        }
-
-        function openConfirm(title, desc, onOk) {
-            confirmCallback = onOk;
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-desc').textContent = desc;
-            const btn = document.getElementById('confirm-ok-btn');
-            btn.onclick = () => {
-                const fn = confirmCallback;
-                closeConfirmModal();
-                if (typeof fn === 'function') fn();
-            };
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeConfirmModal() {
-            confirmCallback = null;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function openQtyModal(drinkId) {
-            const drink = DRINKS.find(d => d.id === drinkId);
-            if (!drink) return;
-            pendingQtyDrinkId = drinkId;
-            document.getElementById('qty-modal-title').textContent = drink.name;
-            document.getElementById('qty-modal-sub').textContent = `Valor unitário: ${formatBRL(drink.price)}. Quantos você fez?`;
-            const input = document.getElementById('qty-modal-input');
-            input.value = '';
-            const modal = document.getElementById('qty-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => input.focus(), 40);
-        }
-
-        function closeQtyModal() {
-            pendingQtyDrinkId = null;
-            const modal = document.getElementById('qty-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function confirmQtyModal() {
-            const input = document.getElementById('qty-modal-input');
-            const qty = parseInt(input.value, 10);
-            if (!pendingQtyDrinkId || !Number.isFinite(qty) || qty < 1) {
-                showToast('Informe uma quantidade maior que zero.', 'warn');
-                return;
-            }
-            const id = pendingQtyDrinkId;
-            closeQtyModal();
-            addMade(id, qty);
-        }
-
-        // =====================================================================
-        // NAVEGAÇÃO E PERÍODO
-        // =====================================================================
-        function switchTab(tabName) {
-            state.tab = tabName;
-            const allTabs = ['feitos', 'vendas', 'gastos', 'resumo'];
-            allTabs.forEach(t => {
-                const view = document.getElementById(`view-${t}`);
-                const desk = document.getElementById(`desk-${t}`);
-                const mob = document.getElementById(`mob-${t}`);
-
-                if (view) view.classList.toggle('hidden', t !== tabName);
-                if (desk) {
-                    desk.classList.toggle('tab-desk-active', t === tabName);
-                    desk.classList.toggle('text-white', t === tabName);
-                    desk.classList.toggle('text-slate-400', t !== tabName);
-                }
-                if (mob) {
-                    mob.classList.toggle('tab-mob-active', t === tabName);
-                    mob.classList.toggle('text-slate-400', t !== tabName);
-                }
+          var base = cloneDefault();
+          var cfg = Object.assign({}, base.config, parsed.config || {});
+          if (Array.isArray(parsed.config && parsed.config.drinks) && parsed.config.drinks.length > 0) {
+            cfg.drinks = parsed.config.drinks.map(function (d, idx) {
+              var fb = base.config.drinks[idx] || { id: uid('drink'), name: 'Bebida', price: 5, step: 5 };
+              return {
+                id: d.id || fb.id,
+                name: String(d.name || fb.name),
+                price: Math.max(0, Number(d.price != null ? d.price : fb.price) || 0),
+                step: Math.max(1, parseInt(d.step, 10) || 5)
+              };
             });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          if (Array.isArray(parsed.config && parsed.config.salePresets)) {
+            cfg.salePresets = parsed.config.salePresets;
+          }
+          if (Array.isArray(parsed.config && parsed.config.expensePresets)) {
+            cfg.expensePresets = parsed.config.expensePresets;
+          }
+
+          return {
+            theme: parsed.theme === 'dark' ? 'dark' : 'light',
+            mobileMode: Boolean(parsed.mobileMode),
+            config: cfg,
+            clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+            sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+          };
+        } catch (err) {
+          return cloneDefault();
         }
+      }
 
-        function setPeriodMode(mode) {
-            state.periodMode = mode;
-            const todayBtn = document.getElementById('mode-today');
-            const allBtn = document.getElementById('mode-all');
-            const dateInput = document.getElementById('mode-date-input');
+      var store = loadStore();
+      var ui = {
+        tab: 'vendas',
+        currentUser: null,
+        selectedLoginUser: 'guilherme',
+        adminAuthenticated: false,
+        clickTimestamps: []
+      };
 
-            if (mode === 'today') {
-                todayBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition';
-                allBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
-                if (dateInput) dateInput.value = '';
-            } else if (mode === 'all') {
-                allBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition';
-                todayBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
-                if (dateInput) dateInput.value = '';
-            } else {
-                todayBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
-                allBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
-            }
-
-            renderAll();
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (err) {
+          toast('Aviso: não foi possível salvar no navegador');
         }
+      }
 
-        function setCustomDate(val) {
-            if (!val) {
-                setPeriodMode('today');
-                return;
-            }
-            state.customDate = val;
-            setPeriodMode('custom');
-        }
+      function brl(val) {
+        var num = Number(val) || 0;
+        var prefix = (store.config && store.config.currency) ? store.config.currency : 'R$';
+        return prefix + ' ' + num.toFixed(2).replace('.', ',');
+      }
 
-        function matchPeriod(itemDate) {
-            if (state.periodMode === 'all') return true;
-            if (state.periodMode === 'custom') return itemDate === state.customDate;
-            return itemDate === getTodayISO();
-        }
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2200);
+      }
 
-        // =====================================================================
-        // AÇÕES DE FEITOS DE BEBIDAS E VENDER 1
-        // =====================================================================
-        function addMade(drinkId, qty) {
-            const drink = DRINKS.find(d => d.id === drinkId);
-            const nQty = parseInt(qty, 10);
-            if (!drink || !Number.isFinite(nQty) || nQty <= 0) return;
+      function applyChrome() {
+        document.body.classList.toggle('dark', store.theme === 'dark');
+        document.getElementById('theme-label').textContent = store.theme === 'dark' ? 'Claro' : 'Escuro';
 
-            const activeDate = state.periodMode === 'custom' && state.customDate ? state.customDate : getTodayISO();
-            state.made.unshift({
-                id: uid(),
-                drinkId: drink.id,
-                qty: nQty,
-                price: drink.price,
-                date: activeDate,
-                time: getTimeNow()
-            });
+        document.body.classList.toggle('mobile-mode', Boolean(store.mobileMode));
+        document.getElementById('mobile-mode-label').textContent = store.mobileMode ? 'Modo Normal' : 'Modo Celular';
+        document.getElementById('btn-mobile-mode').classList.toggle('active', Boolean(store.mobileMode));
 
-            saveState();
-            renderAll();
-            showToast(`+${nQty} feito(s): ${drink.name} (${formatBRL(nQty * drink.price)})`);
-        }
+        document.getElementById('brand-title').textContent = store.config.brandTitle || 'Meu Caixa';
+        document.getElementById('brand-sub').textContent = store.config.brandSub || '';
 
-        function setDrinkPayment(pay) {
-            state.drinkPayment = pay;
-            document.querySelectorAll('.drink-pay-btn').forEach(btn => {
-                const active = btn.getAttribute('data-pay') === pay;
-                btn.className = active
-                    ? 'drink-pay-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition'
-                    : 'drink-pay-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
-            });
-        }
+        var who = ui.currentUser === 'lili' ? 'Lili' : 'Guilherme';
+        document.getElementById('active-user-badge').textContent = who;
 
-        function sellOneDrink(drinkId) {
-            const drink = DRINKS.find(d => d.id === drinkId);
-            if (!drink) return;
+        var isMaint = Boolean(store.config.maintenanceMode);
+        var showMaintToUser = isMaint && ui.currentUser !== 'guilherme';
+        document.getElementById('maintenance-screen').classList.toggle('hidden', !showMaintToUser);
+        document.querySelector('.bottom-nav').classList.toggle('hidden', showMaintToUser);
+        document.getElementById('maint-title').textContent = (store.config.brandTitle || 'Meu Caixa') + ' — Em Manutenção';
+        document.getElementById('maint-message').textContent = store.config.maintenanceMessage || DEFAULT_CONFIG.maintenanceMessage;
+        var imgSrc = (store.config.maintenanceImage || '').trim() || DEFAULT_MAINT_IMG;
+        document.getElementById('maint-image').src = imgSrc;
+      }
 
-            const activeDate = state.periodMode === 'custom' && state.customDate ? state.customDate : getTodayISO();
-            state.sales.unshift({
-                id: uid(),
-                drinkId: drink.id,
-                category: drink.badge === 'Guaraná' ? 'Guaraná' : 'Caldo de Cana',
-                desc: drink.name,
-                unitPrice: drink.price,
-                qty: 1,
-                total: drink.price,
-                payment: state.drinkPayment,
-                date: activeDate,
-                time: getTimeNow()
-            });
+      function syncLoginPickerUI() {
+        var isGuilherme = ui.selectedLoginUser === 'guilherme';
+        document.getElementById('pick-user-guilherme').classList.toggle('selected', isGuilherme);
+        document.getElementById('pick-user-lili').classList.toggle('selected', !isGuilherme);
+        document.getElementById('btn-login-submit').textContent = isGuilherme ? 'Entrar como Guilherme' : 'Entrar como Lili';
+      }
 
-            saveState();
-            renderAll();
-            showToast(`Vendido 1x ${drink.name} (${state.drinkPayment}) • ${formatBRL(drink.price)}`);
-        }
+      function openLoginScreen() {
+        ui.currentUser = null;
+        ui.adminAuthenticated = false;
+        syncLoginPickerUI();
+        document.getElementById('login-screen').classList.remove('hidden');
+      }
 
-        function getDrinkStats(drinkId) {
-            const drink = DRINKS.find(d => d.id === drinkId);
-            const madeQty = state.made
-                .filter(m => m.drinkId === drinkId && matchPeriod(m.date))
-                .reduce((acc, m) => acc + Number(m.qty || 0), 0);
-
-            const soldQty = state.sales
-                .filter(s => s.drinkId === drinkId && matchPeriod(s.date))
-                .reduce((acc, s) => acc + Number(s.qty || 0), 0);
-
-            const price = drink ? drink.price : 0;
-            const madeValue = madeQty * price;
-            const soldValue = soldQty * price;
-            const balanceQty = madeQty - soldQty;
-
-            return { madeQty, soldQty, balanceQty, madeValue, soldValue, price };
-        }
-
-        // =====================================================================
-        // AÇÕES DE VENDAS
-        // =====================================================================
-        function handleAddSale(event) {
-            event.preventDefault();
-            const category = document.getElementById('sale-cat').value;
-            const desc = document.getElementById('sale-desc').value.trim();
-            const unitPrice = parseFloat(document.getElementById('sale-price').value);
-            const qty = parseInt(document.getElementById('sale-qty').value, 10);
-            const payEl = document.querySelector('input[name="sale-pay"]:checked');
-            const payment = payEl ? payEl.value : 'Pix';
-
-            if (!desc || !Number.isFinite(unitPrice) || unitPrice <= 0 || !Number.isFinite(qty) || qty < 1) {
-                showToast('Preencha descrição, valor e quantidade válidos.', 'warn');
-                return;
-            }
-
-            let matchedDrinkId = null;
-            const low = desc.toLowerCase();
-            if (category === 'Guaraná') {
-                if (unitPrice === 10 || low.includes('10')) matchedDrinkId = 'guarana_10';
-                else if (unitPrice === 8 || low.includes('8')) matchedDrinkId = 'guarana_8';
-            } else if (category === 'Caldo de Cana') {
-                if (unitPrice === 7 || low.includes('7')) matchedDrinkId = 'caldo_7';
-                else if (unitPrice === 5 || low.includes('5')) matchedDrinkId = 'caldo_5';
-            }
-
-            const activeDate = state.periodMode === 'custom' && state.customDate ? state.customDate : getTodayISO();
-
-            state.sales.unshift({
-                id: uid(),
-                drinkId: matchedDrinkId,
-                category,
-                desc,
-                unitPrice,
-                qty,
-                total: unitPrice * qty,
-                payment,
-                date: activeDate,
-                time: getTimeNow()
-            });
-
-            saveState();
-            renderAll();
-
-            document.getElementById('sale-desc').value = '';
-            document.getElementById('sale-price').value = '';
-            document.getElementById('sale-qty').value = '1';
-            showToast(`Venda registrada: ${qty}x ${desc} (${formatBRL(unitPrice * qty)})`);
-        }
-
-        function deleteSale(id) {
-            openConfirm('Excluir Venda?', 'Deseja remover esta venda do histórico?', () => {
-                state.sales = state.sales.filter(s => s.id !== id);
-                saveState();
-                renderAll();
-                showToast('Venda removida.', 'warn');
-            });
-        }
-
-        // =====================================================================
-        // AÇÕES DE GASTO DIÁRIO
-        // =====================================================================
-        function openQuickDailyPreset(desc, category) {
-            pendingPreset = { desc, category };
-            document.getElementById('quick-preset-label').textContent = `Valor de "${desc}" hoje (R$)`;
-            const amountInput = document.getElementById('quick-preset-amount');
-            amountInput.value = '';
-            document.getElementById('quick-preset-box').classList.remove('hidden');
-            setTimeout(() => amountInput.focus(), 40);
-        }
-
-        function cancelQuickDailyPreset() {
-            pendingPreset = null;
-            document.getElementById('quick-preset-box').classList.add('hidden');
-        }
-
-        function confirmQuickDailyPreset() {
-            if (!pendingPreset) return;
-            const amount = parseFloat(document.getElementById('quick-preset-amount').value);
-            const payment = document.getElementById('quick-preset-pay').value;
-
-            if (!Number.isFinite(amount) || amount <= 0) {
-                showToast('Digite um valor válido para o gasto de hoje.', 'warn');
-                return;
-            }
-
-            state.expenses.unshift({
-                id: uid(),
-                desc: pendingPreset.desc,
-                category: pendingPreset.category,
-                amount,
-                payment,
-                date: getTodayISO(),
-                time: getTimeNow()
-            });
-
-            cancelQuickDailyPreset();
-            saveState();
-            renderAll();
-            showToast(`Gasto de hoje salvo: ${state.expenses[0].desc} (${formatBRL(amount)})`);
-        }
-
-        function handleAddExpense(event) {
-            event.preventDefault();
-            const desc = document.getElementById('exp-desc').value.trim();
-            const category = document.getElementById('exp-cat').value;
-            const amount = parseFloat(document.getElementById('exp-amount').value);
-            const date = document.getElementById('exp-date').value || getTodayISO();
-            const payment = document.getElementById('exp-pay').value;
-
-            if (!desc || !Number.isFinite(amount) || amount <= 0) {
-                showToast('Informe descrição e valor válidos.', 'warn');
-                return;
-            }
-
-            state.expenses.unshift({
-                id: uid(),
-                desc,
-                category,
-                amount,
-                payment,
-                date,
-                time: getTimeNow()
-            });
-
-            saveState();
-            renderAll();
-
-            document.getElementById('exp-desc').value = '';
-            document.getElementById('exp-amount').value = '';
-            document.getElementById('exp-date').value = getTodayISO();
-            showToast(`Gasto salvo: ${desc} (${formatBRL(amount)})`);
-        }
-
-        function deleteExpense(id) {
-            openConfirm('Excluir Gasto?', 'Deseja remover este gasto?', () => {
-                state.expenses = state.expenses.filter(e => e.id !== id);
-                saveState();
-                renderAll();
-                showToast('Gasto removido.', 'warn');
-            });
-        }
-
-        // =====================================================================
-        // WHATSAPP, BACKUP JSON E ZERAR DIA
-        // =====================================================================
-        function buildWhatsAppText() {
-            const today = getTodayISO();
-            const filteredSales = state.sales.filter(s => matchPeriod(s.date));
-            const filteredExpenses = state.expenses.filter(e => matchPeriod(e.date));
-
-            const totalVendido = filteredSales.reduce((acc, s) => acc + Number(s.total || 0), 0);
-            const totalGastos = filteredExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
-            const gastoHoje = state.expenses
-                .filter(e => e.date === today)
-                .reduce((acc, e) => acc + Number(e.amount || 0), 0);
-            const saldoLiquido = totalVendido - totalGastos;
-
-            let valorFeitoBebidas = 0;
-            const drinkLines = DRINKS.map(d => {
-                const st = getDrinkStats(d.id);
-                valorFeitoBebidas += st.madeValue;
-                return `• ${d.name}: Feitos ${st.madeQty} (${formatBRL(st.madeValue)}) | Vendidos ${st.soldQty}`;
-            });
-
-            const periodoTexto = state.periodMode === 'all'
-                ? 'Todos os dias'
-                : state.periodMode === 'custom' && state.customDate
-                    ? state.customDate
-                    : `Hoje (${today})`;
-
-            return [
-                `📊 *CAIXA & PRODUÇÃO — ${periodoTexto}*`,
-                ``,
-                `🥤 *FEITOS DE BEBIDAS:*`,
-                ...drinkLines,
-                `💰 *Valor Feito em Bebidas:* ${formatBRL(valorFeitoBebidas)}`,
-                ``,
-                `💵 *CAIXA:*`,
-                `• Total Vendido: ${formatBRL(totalVendido)}`,
-                `• Gasto Diário de Hoje: ${formatBRL(gastoHoje)}`,
-                `• Total de Gastos: ${formatBRL(totalGastos)}`,
-                `• *Saldo Líquido:* ${formatBRL(saldoLiquido)}`
-            ].join('\n');
-        }
-
-        function copyWhatsAppSummary() {
-            const text = buildWhatsAppText();
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'fixed';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                showToast('Resumo copiado para o WhatsApp!');
-            } catch (e) {
-                showToast('Não foi possível copiar o texto.', 'err');
-            } finally {
-                document.body.removeChild(ta);
-            }
-        }
-
-        function exportBackupJson() {
-            try {
-                const dataStr = JSON.stringify({
-                    version: 'v4',
-                    exportedAt: new Date().toISOString(),
-                    made: state.made,
-                    sales: state.sales,
-                    expenses: state.expenses
-                }, null, 2);
-                const blob = new Blob([dataStr], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `backup-caixa-${getTodayISO()}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showToast('Backup JSON exportado!');
-            } catch (e) {
-                showToast('Erro ao exportar JSON.', 'err');
-            }
-        }
-
-        function triggerImportJson() {
-            const input = document.getElementById('import-json-file');
-            if (!input) return;
-            input.value = '';
-            input.click();
-        }
-
-        function handleImportJson(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                try {
-                    const parsed = JSON.parse(ev.target.result);
-                    if (!parsed || typeof parsed !== 'object') {
-                        showToast('Arquivo JSON inválido.', 'err');
-                        return;
-                    }
-                    openConfirm(
-                        'Importar Backup JSON?',
-                        'Isso substituirá os dados atuais deste navegador pelos dados do arquivo.',
-                        () => {
-                            state.made = sanitizeArray(parsed.made);
-                            state.sales = sanitizeArray(parsed.sales);
-                            state.expenses = sanitizeArray(parsed.expenses);
-                            saveState();
-                            renderAll();
-                            showToast('Backup restaurado!');
-                        }
-                    );
-                } catch (e) {
-                    showToast('Falha ao ler o arquivo JSON.', 'err');
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function askResetDay() {
-            const today = getTodayISO();
-            openConfirm(
-                'Zerar Dia (Hoje)?',
-                `Isso apagará os feitos de bebidas, vendas e gastos registrados na data de hoje (${today}).`,
-                () => {
-                    state.made = state.made.filter(m => m.date !== today);
-                    state.sales = state.sales.filter(s => s.date !== today);
-                    state.expenses = state.expenses.filter(e => e.date !== today);
-                    saveState();
-                    renderAll();
-                    showToast('Registros de hoje zerados.', 'warn');
-                }
-            );
-        }
-
-        // =====================================================================
-        // RENDERIZAÇÃO PRINCIPAL
-        // =====================================================================
-        function renderAll() {
-            try {
-                const today = getTodayISO();
-                const filteredSales = state.sales.filter(s => matchPeriod(s.date));
-                const filteredExpenses = state.expenses.filter(e => matchPeriod(e.date));
-
-                const totalVendido = filteredSales.reduce((acc, s) => acc + Number(s.total || 0), 0);
-                const totalGastos = filteredExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
-                const saldoLiquido = totalVendido - totalGastos;
-
-                const gastoHoje = state.expenses
-                    .filter(e => e.date === today)
-                    .reduce((acc, e) => acc + Number(e.amount || 0), 0);
-                const qtdGastoHoje = state.expenses.filter(e => e.date === today).length;
-                const vendidoHoje = state.sales
-                    .filter(s => s.date === today)
-                    .reduce((acc, s) => acc + Number(s.total || 0), 0);
-                const saldoHoje = vendidoHoje - gastoHoje;
-
-                let valorFeitoBebidas = 0;
-                DRINKS.forEach(d => {
-                    valorFeitoBebidas += getDrinkStats(d.id).madeValue;
-                });
-
-                // Resumo no Topo
-                document.getElementById('top-total-vendido').textContent = formatBRL(totalVendido);
-                document.getElementById('top-valor-bebidas').textContent = formatBRL(valorFeitoBebidas);
-                document.getElementById('top-gasto-hoje').textContent = formatBRL(gastoHoje);
-                document.getElementById('top-total-gastos').textContent = formatBRL(totalGastos);
-
-                const saldoEl = document.getElementById('top-saldo-liquido');
-                saldoEl.textContent = formatBRL(saldoLiquido);
-                saldoEl.className = `font-extrabold text-sm sm:text-base ${saldoLiquido >= 0 ? 'text-white' : 'text-rose-400'}`;
-
-                // Cards de Feitos de Bebidas
-                const drinksGrid = document.getElementById('drinks-grid');
-                drinksGrid.innerHTML = DRINKS.map(d => {
-                    const st = getDrinkStats(d.id);
-                    const badgeStyle = d.tone === 'amber'
-                        ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                        : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-                    const plusStyle = d.tone === 'amber'
-                        ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                        : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950';
-
-                    return `
-                        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <span class="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-lg border ${badgeStyle}">${d.badge}</span>
-                                    <h3 class="text-lg sm:text-xl font-extrabold text-white mt-2">${d.name}</h3>
-                                    <p class="text-xs text-slate-400">Unitário: ${formatBRL(d.price)}</p>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-[11px] uppercase font-bold text-slate-400 block">Feitos</span>
-                                    <span class="text-3xl font-extrabold text-white">${st.madeQty}</span>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-2 bg-slate-950 border border-slate-800 rounded-2xl p-3 text-center">
-                                <div>
-                                    <span class="text-[11px] text-slate-400 block">Valor Feito</span>
-                                    <strong class="text-xs sm:text-sm font-extrabold text-amber-400">${formatBRL(st.madeValue)}</strong>
-                                </div>
-                                <div>
-                                    <span class="text-[11px] text-slate-400 block">Vendidos</span>
-                                    <strong class="text-xs sm:text-sm font-extrabold text-emerald-400">${st.soldQty} un</strong>
-                                </div>
-                                <div>
-                                    <span class="text-[11px] text-slate-400 block">Saldo Qtd</span>
-                                    <strong class="text-xs sm:text-sm font-extrabold text-slate-200">${st.balanceQty} un</strong>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-4 gap-2">
-                                <button type="button" onclick="addMade('${d.id}', 1)" class="py-3 px-2 rounded-xl font-extrabold text-xs transition active:scale-95 ${plusStyle}">
-                                    +1
-                                </button>
-                                <button type="button" onclick="addMade('${d.id}', 5)" class="py-3 px-2 rounded-xl font-extrabold text-xs bg-slate-800 hover:bg-slate-700 text-white transition active:scale-95">
-                                    +5
-                                </button>
-                                <button type="button" onclick="openQtyModal('${d.id}')" class="py-3 px-2 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 transition active:scale-95">
-                                    + Qtd
-                                </button>
-                                <button type="button" onclick="sellOneDrink('${d.id}')" class="py-3 px-2 rounded-xl font-extrabold text-xs bg-emerald-600 hover:bg-emerald-500 text-white transition active:scale-95">
-                                    Vender 1
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                // Histórico de Vendas
-                const catFilter = document.getElementById('sales-filter-cat').value;
-                const search = document.getElementById('sales-search').value.trim().toLowerCase();
-                const visibleSales = filteredSales.filter(s => {
-                    const okCat = catFilter === 'all' || s.category === catFilter;
-                    const okSearch = !search ||
-                        String(s.desc || '').toLowerCase().includes(search) ||
-                        String(s.category || '').toLowerCase().includes(search) ||
-                        String(s.payment || '').toLowerCase().includes(search);
-                    return okCat && okSearch;
-                });
-
-                document.getElementById('sales-count-badge').textContent = `${visibleSales.length} venda(s)`;
-                const salesHistory = document.getElementById('sales-history');
-                if (visibleSales.length === 0) {
-                    salesHistory.innerHTML = `<p class="text-center text-slate-500 text-sm py-8">Nenhuma venda encontrada no período.</p>`;
-                } else {
-                    salesHistory.innerHTML = visibleSales.map(s => `
-                        <div class="py-3.5 flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="font-bold text-white text-sm truncate">${s.qty}x ${s.desc}</span>
-                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">${s.category}</span>
-                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">${s.payment}</span>
-                                </div>
-                                <p class="text-xs text-slate-400 mt-0.5">${s.date} às ${s.time} • Unit.: ${formatBRL(s.unitPrice)}</p>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <strong class="text-emerald-400 font-extrabold text-sm sm:text-base">${formatBRL(s.total)}</strong>
-                                <button type="button" onclick="deleteSale('${s.id}')" class="text-slate-400 hover:text-rose-400 p-2 rounded-xl transition" title="Excluir venda">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-
-                // Destaque Gasto Diário de Hoje
-                document.getElementById('daily-expense-today-total').textContent = formatBRL(gastoHoje);
-                document.getElementById('daily-expense-today-meta').textContent =
-                    `${qtdGastoHoje} gasto(s) hoje • Saldo líquido de hoje: ${formatBRL(saldoHoje)}`;
-
-                // Histórico de Gastos
-                document.getElementById('exp-count-badge').textContent = `${filteredExpenses.length} gasto(s)`;
-                const expHistory = document.getElementById('exp-history');
-                if (filteredExpenses.length === 0) {
-                    expHistory.innerHTML = `<p class="text-center text-slate-500 text-sm py-8">Nenhum gasto registrado no período.</p>`;
-                } else {
-                    expHistory.innerHTML = filteredExpenses.map(e => `
-                        <div class="py-3.5 flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="font-bold text-white text-sm truncate">${e.desc}</span>
-                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">${e.category || 'Gasto'}</span>
-                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300">${e.payment}</span>
-                                </div>
-                                <p class="text-xs text-slate-400 mt-0.5">${e.date} às ${e.time}</p>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <strong class="text-rose-400 font-extrabold text-sm sm:text-base">-${formatBRL(e.amount)}</strong>
-                                <button type="button" onclick="deleteExpense('${e.id}')" class="text-slate-400 hover:text-rose-400 p-2 rounded-xl transition" title="Excluir gasto">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-
-                // Prévia WhatsApp
-                const preview = document.getElementById('whatsapp-preview');
-                if (preview) {
-                    preview.textContent = buildWhatsAppText();
-                }
-            } catch (e) {
-                console.error('Erro na renderização:', e);
-                showToast('Falha ao atualizar a tela.', 'err');
-            }
-        }
-
-        // =====================================================================
-        // INICIALIZAÇÃO
-        // =====================================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            try {
-                loadState();
-                updateHeaderClock();
-                setInterval(updateHeaderClock, 60000);
-
-                const today = getTodayISO();
-                const expDateInput = document.getElementById('exp-date');
-                if (expDateInput) expDateInput.value = today;
-
-                const qtyInput = document.getElementById('qty-modal-input');
-                if (qtyInput) {
-                    qtyInput.addEventListener('keydown', (ev) => {
-                        if (ev.key === 'Enter') {
-                            ev.preventDefault();
-                            confirmQtyModal();
-                        }
-                    });
-                }
-
-                const presetInput = document.getElementById('quick-preset-amount');
-                if (presetInput) {
-                    presetInput.addEventListener('keydown', (ev) => {
-                        if (ev.key === 'Enter') {
-                            ev.preventDefault();
-                            confirmQuickDailyPreset();
-                        }
-                    });
-                }
-
-                switchTab('feitos');
-                renderAll();
-            } catch (e) {
-                console.error('Erro na inicialização:', e);
-            }
+      function setTab(tabName) {
+        ui.tab = tabName;
+        ['vendas', 'fiado', 'gastos', 'caixa'].forEach(function (t) {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
         });
-    </script>
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.bottom-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        renderAll();
+      }
+
+      function ensureClientRegistered(name, note) {
+        var cleanName = String(name || '').trim();
+        if (!cleanName) return;
+        var key = cleanName.toLowerCase();
+        var existing = store.clients.find(function (c) { return String(c.name || '').trim().toLowerCase() === key; });
+        if (!existing) {
+          store.clients.push({
+            id: uid('cli'),
+            name: cleanName,
+            note: String(note || '').trim(),
+            createdAt: todayISO()
+          });
+        } else if (note && !existing.note) {
+          existing.note = String(note || '').trim();
+        }
+      }
+
+      function getGroupedAccounts() {
+        var map = {};
+
+        (store.clients || []).forEach(function (c) {
+          var name = String(c.name || '').trim();
+          if (!name) return;
+          var key = name.toLowerCase();
+          map[key] = {
+            key: key,
+            customer: name,
+            note: c.note || '',
+            createdAt: c.createdAt || '',
+            totalDebt: 0,
+            lastDate: c.createdAt || '',
+            items: []
+          };
+        });
+
+        store.sales.forEach(function (s) {
+          if (s.status !== 'fiado') return;
+          var name = (s.customer || 'Cliente sem nome').trim();
+          var key = name.toLowerCase();
+          if (!map[key]) {
+            map[key] = {
+              key: key,
+              customer: name,
+              note: '',
+              createdAt: s.date || todayISO(),
+              totalDebt: 0,
+              lastDate: s.date || todayISO(),
+              items: []
+            };
+          }
+          map[key].totalDebt = Number((map[key].totalDebt + Number(s.total || 0)).toFixed(2));
+          if (!map[key].lastDate || (s.date || '') > map[key].lastDate) {
+            map[key].lastDate = s.date || todayISO();
+          }
+          map[key].items.push(s);
+        });
+
+        return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+          if (b.totalDebt !== a.totalDebt) return b.totalDebt - a.totalDebt;
+          return a.customer.localeCompare(b.customer);
+        });
+      }
+
+      function getCustomerDebtByName(name) {
+        var clean = String(name || '').trim().toLowerCase();
+        if (!clean) return 0;
+        var accounts = getGroupedAccounts();
+        for (var i = 0; i < accounts.length; i++) {
+          if (accounts[i].key === clean) return accounts[i].totalDebt;
+        }
+        return 0;
+      }
+
+      function updateFiadoPreviews() {
+        var isFiadoSale = document.getElementById('sale-pay').value === 'Fiado';
+        var custName = document.getElementById('sale-customer').value.trim();
+        var qty = Math.max(1, parseInt(document.getElementById('sale-qty').value, 10) || 1);
+        var price = Math.max(0, Number(document.getElementById('sale-price').value) || 0);
+        var addTotal = qty * price;
+        var prevEl = document.getElementById('sale-fiado-preview');
+
+        if (!isFiadoSale) {
+          prevEl.classList.add('hidden');
+          prevEl.textContent = '';
+        } else {
+          var currentDebt = getCustomerDebtByName(custName);
+          var afterDebt = currentDebt + addTotal;
+          prevEl.classList.remove('hidden');
+          prevEl.innerHTML = 'Conta de <strong>' + esc(custName || 'Cliente') + '</strong>: já deve <strong>' + brl(currentDebt) + '</strong> → vai dever <strong>' + brl(afterDebt) + '</strong> após esta compra.';
+        }
+
+        var accName = document.getElementById('acc-customer').value.trim();
+        var accQty = Math.max(1, parseInt(document.getElementById('acc-qty').value, 10) || 1);
+        var accPrice = Math.max(0, Number(document.getElementById('acc-price').value) || 0);
+        var accAdd = accQty * accPrice;
+        var accCurr = getCustomerDebtByName(accName);
+        var accAfter = accCurr + accAdd;
+        document.getElementById('acc-debt-preview').innerHTML =
+          'Já está devendo: <strong>' + brl(accCurr) + '</strong> • Valor desta conta: <strong>' + brl(accAdd) + '</strong> • Vai dever depois da conta: <strong class="text-amber">' + brl(accAfter) + '</strong>';
+      }
+
+      function renderAll() {
+        applyChrome();
+        var today = todayISO();
+
+        var todaySales = store.sales.filter(function (s) { return s.date === today && s.status === 'pago'; });
+        var todayExpenses = store.expenses.filter(function (e) { return e.date === today; });
+        var fiadoSales = store.sales.filter(function (s) { return s.status === 'fiado'; });
+
+        var vendidoHoje = todaySales.reduce(function (sum, s) { return sum + Number(s.total || 0); }, 0);
+        var gastoHoje = todayExpenses.reduce(function (sum, e) { return sum + Number(e.amount || 0); }, 0);
+        var fiadoPend = fiadoSales.reduce(function (sum, s) { return sum + Number(s.total || 0); }, 0);
+        var saldo = vendidoHoje - gastoHoje;
+
+        var byMethod = { Pix: 0, Dinheiro: 0, Cartão: 0 };
+        todaySales.forEach(function (s) {
+          var m = s.method || 'Pix';
+          if (byMethod[m] == null) byMethod[m] = 0;
+          byMethod[m] += Number(s.total || 0);
+        });
+
+        document.getElementById('kpi-saldo').textContent = brl(saldo);
+        document.getElementById('kpi-vendido').textContent = brl(vendidoHoje);
+        document.getElementById('kpi-gasto').textContent = brl(gastoHoje);
+        document.getElementById('kpi-fiado').textContent = brl(fiadoPend);
+        document.getElementById('kpi-vendas-qtd').textContent = String(todaySales.length);
+
+        document.getElementById('pay-pix').textContent = brl(byMethod.Pix);
+        document.getElementById('pay-dinheiro').textContent = brl(byMethod.Dinheiro);
+        document.getElementById('pay-cartao').textContent = brl(byMethod['Cartão']);
+
+        // Cards de Bebidas — Venda Direta (sem estoque)
+        document.getElementById('drinks-grid').innerHTML = store.config.drinks.map(function (d) {
+          var step = Math.max(1, parseInt(d.step, 10) || 5);
+          return (
+            '<div class="drink-card">' +
+              '<div class="drink-top">' +
+                '<div class="drink-name">' + esc(d.name) + '</div>' +
+                '<div class="drink-price tabular">' + brl(d.price) + '</div>' +
+              '</div>' +
+              '<div class="drink-actions">' +
+                '<button type="button" class="btn-sell" data-sell-drink-id="' + esc(d.id) + '" data-sell-qty="1">Vender 1 (' + brl(d.price) + ')</button>' +
+                '<button type="button" class="btn-soft" data-sell-drink-id="' + esc(d.id) + '" data-sell-qty="' + step + '">Vender ' + step + ' (' + brl(d.price * step) + ')</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        // Presets de Vendas
+        document.getElementById('sale-presets').innerHTML = (store.config.salePresets || []).map(function (p, idx) {
+          return '<button type="button" class="preset-chip" data-sale-preset="' + idx + '">' + esc(p.name) + (p.price > 0 ? ' • ' + brl(p.price) : '') + '</button>';
+        }).join('');
+
+        // Datalist de clientes para Fiado / Conta
+        var accounts = getGroupedAccounts();
+        document.getElementById('fiado-customers-datalist').innerHTML = accounts.map(function (a) {
+          return '<option value="' + esc(a.customer) + '"></option>';
+        }).join('');
+
+        // Aba Fiado / Cadastro de Clientes e Contas
+        var fiadoQuery = (document.getElementById('fiado-search').value || '').trim().toLowerCase();
+        var filteredAccounts = accounts.filter(function (acc) {
+          if (!fiadoQuery) return true;
+          return (acc.customer + ' ' + (acc.note || '')).toLowerCase().indexOf(fiadoQuery) !== -1;
+        });
+
+        var totalOpenItems = accounts.reduce(function (sum, a) { return sum + a.items.length; }, 0);
+        document.getElementById('fiado-tab-total').textContent = brl(fiadoPend);
+        document.getElementById('fiado-tab-clients').textContent = String(accounts.length);
+        document.getElementById('fiado-tab-items').textContent = String(totalOpenItems);
+        document.getElementById('fiado-sub').textContent = filteredAccounts.length + ' cliente(s) • Total em aberto: ' + brl(fiadoPend);
+
+        document.getElementById('fiado-list').innerHTML = filteredAccounts.length === 0
+          ? '<div class="empty-state">' + (accounts.length === 0 ? 'Nenhum cliente cadastrado ainda. Cadastre acima para começar.' : 'Nenhum cliente encontrado.') + '</div>'
+          : filteredAccounts.map(function (acc) {
+            var running = 0;
+            var ascItems = acc.items.slice().reverse().map(function (it) {
+              var antes = running;
+              var val = Number(it.total || 0);
+              running = Number((running + val).toFixed(2));
+              return { item: it, antes: antes, val: val, depois: running };
+            }).reverse();
+
+            var rowsHtml = ascItems.length === 0
+              ? '<div class="section-sub">Nenhuma compra pendente.</div>'
+              : ascItems.map(function (entry) {
+                var it = entry.item;
+                var when = formatDateBR(it.date) + (it.time ? ' ' + esc(it.time) : '');
+                return (
+                  '<div class="fiado-history-row">' +
+                    '<div>' +
+                      '<strong>' + it.qty + 'x ' + esc(it.desc) + '</strong> • <span>' + when + '</span>' +
+                      '<div class="account-item-meta">Anterior: ' + brl(entry.antes) + ' → Novo saldo da conta: <strong>' + brl(entry.depois) + '</strong></div>' +
+                    '</div>' +
+                    '<div style="display:flex; align-items:center; gap:6px;">' +
+                      '<strong class="tabular text-amber">' + brl(entry.val) + '</strong>' +
+                      '<button type="button" class="btn-icon-del" style="width:22px; height:22px; font-size:11px;" title="Remover" data-del-sale="' + esc(it.id) + '">✕</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join('');
+
+            return (
+              '<div class="fiado-client-card" data-fiado-customer="' + esc(acc.customer) + '">' +
+                '<div class="fiado-client-top">' +
+                  '<div>' +
+                    '<div class="list-title" style="font-size:15px;">' + esc(acc.customer) + (acc.note ? ' <span class="section-sub">(' + esc(acc.note) + ')</span>' : '') + '</div>' +
+                    '<div class="list-meta">' +
+                      '<span class="tag ' + (acc.totalDebt > 0 ? 'tag-amber' : 'tag-emerald') + '">' + (acc.totalDebt > 0 ? 'Deve ' + brl(acc.totalDebt) : 'Sem dívida') + '</span>' +
+                      (acc.lastDate ? '<span>Última data: ' + formatDateBR(acc.lastDate) + '</span>' : '') +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="display:flex; align-items:center; gap:8px;">' +
+                    '<div style="text-align:right;">' +
+                      '<div style="font-size:10px; color:var(--text-muted);">Dívida Atual</div>' +
+                      '<div class="list-amount tabular ' + (acc.totalDebt > 0 ? 'text-amber' : 'text-emerald') + '" style="font-size:16px;">' + brl(acc.totalDebt) + '</div>' +
+                    '</div>' +
+                    (acc.totalDebt > 0 ? '<button type="button" class="btn-receive" data-acc-pay="' + esc(acc.key) + '">Receber</button>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="fiado-quick-add">' +
+                  '<input type="text" class="fq-desc" placeholder="O que pegou..." style="padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;" />' +
+                  '<input type="number" class="fq-qty" min="1" step="1" value="1" title="Quantidade" style="padding:7px 8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;" />' +
+                  '<input type="number" class="fq-price" min="0.01" step="0.01" placeholder="Valor un." style="padding:7px 8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;" />' +
+                  '<button type="button" class="btn-soft" data-fq-add="' + esc(acc.customer) + '">+ Lançar</button>' +
+                '</div>' +
+                '<div class="fiado-history-mini">' + rowsHtml + '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+        // Gastos
+        document.getElementById('expense-today-total').textContent = brl(gastoHoje);
+        var pct = vendidoHoje > 0 ? Math.round((gastoHoje / vendidoHoje) * 100) : 0;
+        document.getElementById('expense-impact-text').textContent = vendidoHoje > 0
+          ? pct + '% das vendas de hoje'
+          : 'Nenhuma venda hoje ainda';
+
+        document.getElementById('expense-presets').innerHTML = (store.config.expensePresets || []).map(function (p, idx) {
+          return '<button type="button" class="preset-chip" data-exp-preset="' + idx + '">' + esc(p.name) + (p.amount > 0 ? ' • ' + brl(p.amount) : '') + '</button>';
+        }).join('');
+
+        var expFilter = document.getElementById('exp-filter').value;
+        var filteredExpenses = store.expenses.filter(function (e) {
+          return expFilter === 'all' ? true : e.date === today;
+        });
+
+        document.getElementById('expenses-count-label').textContent = filteredExpenses.length + ' gasto(s)';
+        document.getElementById('expenses-list').innerHTML = filteredExpenses.length === 0
+          ? '<div class="empty-state">Nenhum gasto registrado neste filtro.</div>'
+          : filteredExpenses.map(function (e) {
+            return (
+              '<div class="list-row">' +
+                '<div>' +
+                  '<div class="list-title">' + esc(e.desc) + '</div>' +
+                  '<div class="list-meta"><span>' + formatDateBR(e.date) + '</span><span>' + esc(e.time || '') + '</span></div>' +
+                '</div>' +
+                '<div class="list-right">' +
+                  '<div class="list-amount tabular text-rose">-' + brl(e.amount) + '</div>' +
+                  '<button type="button" class="btn-icon-del" title="Excluir" data-del-exp="' + esc(e.id) + '">✕</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+        // Histórico na aba Caixa
+        var scope = document.getElementById('hist-scope').value;
+        var query = (document.getElementById('hist-search').value || '').trim().toLowerCase();
+        document.getElementById('history-sub').textContent = scope === 'today' ? 'Movimentações de hoje (' + formatDateBR(today) + ')' : 'Todas as movimentações';
+
+        var combined = [];
+        store.sales.forEach(function (s) {
+          if (scope === 'today' && s.date !== today) return;
+          combined.push({
+            id: s.id,
+            kind: 'sale',
+            date: s.date,
+            time: s.time || '',
+            ts: s.ts || 0,
+            title: (s.qty > 1 ? s.qty + 'x ' : '') + s.desc,
+            meta: s.status === 'fiado'
+              ? 'Fiado • ' + (s.customer || 'Cliente') + ' • ' + formatDateBR(s.date)
+              : (s.method || 'Pix') + (s.customer ? ' • ' + s.customer : '') + ' • ' + formatDateBR(s.date),
+            amount: Number(s.total || 0),
+            status: s.status
+          });
+        });
+
+        store.expenses.forEach(function (e) {
+          if (scope === 'today' && e.date !== today) return;
+          combined.push({
+            id: e.id,
+            kind: 'expense',
+            date: e.date,
+            time: e.time || '',
+            ts: e.ts || 0,
+            title: e.desc,
+            meta: 'Gasto • ' + formatDateBR(e.date),
+            amount: -Math.abs(Number(e.amount || 0)),
+            status: 'gasto'
+          });
+        });
+
+        if (query) {
+          combined = combined.filter(function (item) {
+            return (item.title + ' ' + item.meta).toLowerCase().indexOf(query) !== -1;
+          });
+        }
+
+        combined.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+
+        document.getElementById('history-list').innerHTML = combined.length === 0
+          ? '<div class="empty-state">Nenhuma movimentação encontrada.</div>'
+          : combined.map(function (item) {
+            var isPos = item.amount >= 0;
+            var badge = item.status === 'fiado'
+              ? '<span class="tag tag-amber">Fiado</span>'
+              : (item.kind === 'expense' ? '<span class="tag tag-rose">Gasto</span>' : '<span class="tag tag-emerald">Pago</span>');
+            var delAttr = item.kind === 'sale' ? 'data-del-sale="' + esc(item.id) + '"' : 'data-del-exp="' + esc(item.id) + '"';
+            return (
+              '<div class="list-row">' +
+                '<div>' +
+                  '<div class="list-title">' + esc(item.title) + '</div>' +
+                  '<div class="list-meta">' + badge + '<span>' + esc(item.meta) + '</span><span>' + esc(item.time) + '</span></div>' +
+                '</div>' +
+                '<div class="list-right">' +
+                  '<div class="list-amount tabular ' + (item.status === 'fiado' ? 'text-amber' : (isPos ? 'text-emerald' : 'text-rose')) + '">' +
+                    (isPos ? '+' : '-') + brl(Math.abs(item.amount)) +
+                  '</div>' +
+                  '<button type="button" class="btn-icon-del" title="Excluir" ' + delAttr + '>✕</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+        updateFiadoPreviews();
+      }
+
+      // =====================================================================
+      // AÇÕES DE VENDA DIRETA, CONTAS/FIADO E GASTOS
+      // =====================================================================
+      function sellDrinkDirect(drinkId, qty) {
+        var drink = store.config.drinks.find(function (d) { return d.id === drinkId; });
+        if (!drink) return;
+        var q = Math.max(1, parseInt(qty, 10) || 1);
+        var unitPrice = Number(drink.price) || 0;
+        var total = Number((q * unitPrice).toFixed(2));
+        store.sales.unshift({
+          id: uid('sale'),
+          desc: drink.name,
+          qty: q,
+          unitPrice: unitPrice,
+          total: total,
+          method: store.config.defaultDrinkPay || 'Pix',
+          status: 'pago',
+          customer: '',
+          date: todayISO(),
+          time: nowTimeStr(),
+          ts: Date.now()
+        });
+        persist();
+        renderAll();
+        toast('Vendido ' + q + 'x ' + drink.name);
+      }
+
+      function registerSale(desc, qty, unitPrice, method, customer) {
+        var cleanDesc = String(desc || '').trim();
+        var q = Math.max(1, parseInt(qty, 10) || 1);
+        var p = Math.max(0, Number(unitPrice) || 0);
+        var total = Number((q * p).toFixed(2));
+        var isFiado = method === 'Fiado';
+        var cleanCustomer = String(customer || '').trim();
+
+        if (!cleanDesc) {
+          toast('Informe a descrição da venda');
+          return false;
+        }
+        if (isFiado && store.config.requireCustomerOnFiado !== false && !cleanCustomer) {
+          toast('Informe o nome do cliente para o Fiado');
+          return false;
+        }
+
+        if (isFiado && cleanCustomer) {
+          ensureClientRegistered(cleanCustomer, '');
+        }
+
+        store.sales.unshift({
+          id: uid('sale'),
+          desc: cleanDesc,
+          qty: q,
+          unitPrice: p,
+          total: total,
+          method: isFiado ? 'Fiado' : (method || 'Pix'),
+          status: isFiado ? 'fiado' : 'pago',
+          customer: cleanCustomer,
+          date: todayISO(),
+          time: nowTimeStr(),
+          ts: Date.now()
+        });
+        persist();
+        renderAll();
+        toast(isFiado ? 'Conta lançada para ' + (cleanCustomer || 'Cliente') : 'Venda registrada: ' + brl(total));
+        return true;
+      }
+
+      // =====================================================================
+      // MODAIS
+      // =====================================================================
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      document.querySelectorAll('[data-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          closeModal(btn.getAttribute('data-close'));
+        });
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) {
+            backdrop.classList.add('hidden');
+          }
+        });
+      });
+
+      function openNewAccountModal(prefillCustomer) {
+        document.getElementById('form-new-account').reset();
+        document.getElementById('acc-qty').value = '1';
+        document.getElementById('acc-customer').value = prefillCustomer || '';
+        document.getElementById('new-acc-modal-title').textContent = prefillCustomer
+          ? 'Adicionar Item na Conta de ' + prefillCustomer
+          : 'Nova Conta / Adicionar Item no Fiado';
+        updateFiadoPreviews();
+        openModal('modal-new-account');
+        setTimeout(function () {
+          if (prefillCustomer) {
+            document.getElementById('acc-desc').focus();
+          } else {
+            document.getElementById('acc-customer').focus();
+          }
+        }, 40);
+      }
+
+      function updateReceiveRemainingPreview() {
+        var key = document.getElementById('rec-customer-key').value;
+        var accounts = getGroupedAccounts();
+        var acc = accounts.find(function (a) { return a.key === key; });
+        var currentDebt = acc ? acc.totalDebt : 0;
+        var received = Math.max(0, Number(document.getElementById('rec-amount').value) || 0);
+        var remaining = Math.max(0, Number((currentDebt - received).toFixed(2)));
+        document.getElementById('rec-remaining-preview').innerHTML =
+          'Saldo atual: <strong>' + brl(currentDebt) + '</strong> • Vai restar devendo: <strong class="' + (remaining > 0 ? 'text-amber' : 'text-emerald') + '">' + brl(remaining) + '</strong>';
+      }
+
+      function openReceiveModal(customerKey) {
+        var accounts = getGroupedAccounts();
+        var acc = accounts.find(function (a) { return a.key === customerKey; });
+        if (!acc) return;
+        document.getElementById('rec-customer-key').value = acc.key;
+        document.getElementById('rec-customer-info').textContent = acc.customer + ' • Total em aberto: ' + brl(acc.totalDebt);
+        document.getElementById('rec-amount').value = acc.totalDebt.toFixed(2);
+        document.getElementById('rec-amount').max = acc.totalDebt.toFixed(2);
+        updateReceiveRemainingPreview();
+        openModal('modal-receive-fiado');
+      }
+
+      document.getElementById('rec-amount').addEventListener('input', updateReceiveRemainingPreview);
+
+      document.getElementById('form-receive-fiado').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var key = document.getElementById('rec-customer-key').value;
+        var amount = Number(document.getElementById('rec-amount').value) || 0;
+        var method = document.getElementById('rec-method').value || 'Pix';
+        var accounts = getGroupedAccounts();
+        var acc = accounts.find(function (a) { return a.key === key; });
+        if (!acc || amount <= 0) return;
+
+        var toSettle = Math.min(amount, acc.totalDebt);
+        var remaining = toSettle;
+
+        for (var i = acc.items.length - 1; i >= 0 && remaining > 0.0001; i--) {
+          var item = acc.items[i];
+          var itemTotal = Number(item.total || 0);
+          if (itemTotal <= remaining + 0.0001) {
+            item.status = 'pago';
+            item.method = method;
+            item.paidDate = todayISO();
+            remaining = Number((remaining - itemTotal).toFixed(2));
+          } else {
+            item.total = Number((itemTotal - remaining).toFixed(2));
+            store.sales.unshift({
+              id: uid('sale'),
+              desc: 'Pagamento parcial (' + item.desc + ')',
+              qty: 1,
+              unitPrice: remaining,
+              total: remaining,
+              method: method,
+              status: 'pago',
+              customer: acc.customer,
+              date: todayISO(),
+              time: nowTimeStr(),
+              ts: Date.now()
+            });
+            remaining = 0;
+          }
+        }
+
+        persist();
+        closeModal('modal-receive-fiado');
+        renderAll();
+        toast('Recebido ' + brl(toSettle) + ' de ' + acc.customer);
+      });
+
+      document.getElementById('form-new-account').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var cust = document.getElementById('acc-customer').value.trim();
+        var desc = document.getElementById('acc-desc').value.trim();
+        var qty = Math.max(1, parseInt(document.getElementById('acc-qty').value, 10) || 1);
+        var price = Math.max(0.01, Number(document.getElementById('acc-price').value) || 0);
+        if (!cust || !desc) {
+          toast('Preencha cliente e item');
+          return;
+        }
+        registerSale(desc, qty, price, 'Fiado', cust);
+        closeModal('modal-new-account');
+      });
+
+      // =====================================================================
+      // PAINEL ADMINISTRATIVO DISFARÇADO (3 CLIQUES EM 2S NO RODAPÉ)
+      // =====================================================================
+      var draftPresets = {
+        sale: [],
+        expense: []
+      };
+
+      function renderAdminPresetsDraft() {
+        document.getElementById('adm-sale-presets-list').innerHTML = draftPresets.sale.map(function (p, idx) {
+          return (
+            '<div class="admin-row">' +
+              '<span style="font-size:12px; font-weight:600;">' + esc(p.name) + ' <span style="color:var(--text-secondary);">(' + brl(p.price) + ')</span></span>' +
+              '<span style="display:flex; gap:4px;">' +
+                '<button type="button" class="btn-soft" style="padding:4px 8px;" data-adm-move-sale="' + idx + '" data-dir="-1">↑</button>' +
+                '<button type="button" class="btn-soft" style="padding:4px 8px;" data-adm-move-sale="' + idx + '" data-dir="1">↓</button>' +
+                '<button type="button" class="btn-icon-del" style="width:24px; height:24px;" data-adm-del-sale="' + idx + '">✕</button>' +
+              '</span>' +
+            '</div>'
+          );
+        }).join('') || '<div class="section-sub">Nenhum atalho de venda.</div>';
+
+        document.getElementById('adm-exp-presets-list').innerHTML = draftPresets.expense.map(function (p, idx) {
+          return (
+            '<div class="admin-row">' +
+              '<span style="font-size:12px; font-weight:600;">' + esc(p.name) + ' <span style="color:var(--text-secondary);">(' + brl(p.amount) + ')</span></span>' +
+              '<span style="display:flex; gap:4px;">' +
+                '<button type="button" class="btn-soft" style="padding:4px 8px;" data-adm-move-exp="' + idx + '" data-dir="-1">↑</button>' +
+                '<button type="button" class="btn-soft" style="padding:4px 8px;" data-adm-move-exp="' + idx + '" data-dir="1">↓</button>' +
+                '<button type="button" class="btn-icon-del" style="width:24px; height:24px;" data-adm-del-exp="' + idx + '">✕</button>' +
+              '</span>' +
+            '</div>'
+          );
+        }).join('') || '<div class="section-sub">Nenhum atalho de gasto.</div>';
+      }
+
+      function openAdminPanel() {
+        document.getElementById('adm-brand-title').value = store.config.brandTitle || '';
+        document.getElementById('adm-brand-sub').value = store.config.brandSub || '';
+        document.getElementById('adm-currency').value = store.config.currency || 'R$';
+        document.getElementById('adm-default-theme').value = store.config.defaultTheme || 'light';
+        document.getElementById('adm-default-mobile').value = store.config.defaultMobile ? 'mobile' : 'normal';
+        document.getElementById('adm-require-customer').checked = store.config.requireCustomerOnFiado !== false;
+        document.getElementById('adm-default-pay').value = store.config.defaultDrinkPay || 'Pix';
+        document.getElementById('adm-maintenance-mode').checked = Boolean(store.config.maintenanceMode);
+        document.getElementById('adm-maintenance-msg').value = store.config.maintenanceMessage || '';
+        document.getElementById('adm-maintenance-img').value = store.config.maintenanceImage || '';
+        document.getElementById('adm-new-pin').value = '';
+
+        document.getElementById('adm-drinks-container').innerHTML = store.config.drinks.map(function (d, i) {
+          return (
+            '<div class="admin-row" data-adm-drink-idx="' + i + '">' +
+              '<input type="text" class="adm-d-name" value="' + esc(d.name) + '" placeholder="Nome" style="flex:2; min-width:120px; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;" />' +
+              '<input type="number" class="adm-d-price" step="0.01" min="0" value="' + Number(d.price || 0) + '" placeholder="Preço" style="width:78px; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;" />' +
+              '<input type="number" class="adm-d-step" step="1" min="1" value="' + Math.max(1, parseInt(d.step, 10) || 5) + '" title="Passo rápido" style="width:64px; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;" />' +
+            '</div>'
+          );
+        }).join('');
+
+        draftPresets.sale = JSON.parse(JSON.stringify(store.config.salePresets || []));
+        draftPresets.expense = JSON.parse(JSON.stringify(store.config.expensePresets || []));
+        renderAdminPresetsDraft();
+        openModal('modal-admin-panel');
+      }
+
+      document.getElementById('secret-admin-trigger').addEventListener('click', function () {
+        var now = Date.now();
+        ui.clickTimestamps = ui.clickTimestamps.filter(function (t) { return now - t <= 2000; });
+        ui.clickTimestamps.push(now);
+        if (ui.clickTimestamps.length >= 3) {
+          ui.clickTimestamps = [];
+          if (ui.adminAuthenticated) {
+            openAdminPanel();
+          } else {
+            document.getElementById('admin-pin-error').textContent = '';
+            document.getElementById('admin-pin-input').value = '';
+            openModal('modal-admin-pin');
+            setTimeout(function () { document.getElementById('admin-pin-input').focus(); }, 40);
+          }
+        }
+      });
+
+      document.getElementById('form-admin-pin').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var entered = document.getElementById('admin-pin-input').value.trim();
+        var expected = String((store.config && store.config.pin) || '1234');
+        if (entered === expected) {
+          ui.adminAuthenticated = true;
+          closeModal('modal-admin-pin');
+          openAdminPanel();
+        } else {
+          document.getElementById('admin-pin-error').textContent = 'PIN incorreto';
+        }
+      });
+
+      document.getElementById('btn-adm-add-sale-preset').addEventListener('click', function () {
+        var name = document.getElementById('adm-new-sale-name').value.trim();
+        var price = Math.max(0, Number(document.getElementById('adm-new-sale-price').value) || 0);
+        if (!name) return;
+        draftPresets.sale.push({ name: name, price: price });
+        document.getElementById('adm-new-sale-name').value = '';
+        document.getElementById('adm-new-sale-price').value = '';
+        renderAdminPresetsDraft();
+      });
+
+      document.getElementById('btn-adm-add-exp-preset').addEventListener('click', function () {
+        var name = document.getElementById('adm-new-exp-name').value.trim();
+        var amount = Math.max(0, Number(document.getElementById('adm-new-exp-amount').value) || 0);
+        if (!name) return;
+        draftPresets.expense.push({ name: name, amount: amount });
+        document.getElementById('adm-new-exp-name').value = '';
+        document.getElementById('adm-new-exp-amount').value = '';
+        renderAdminPresetsDraft();
+      });
+
+      document.getElementById('adm-sale-presets-list').addEventListener('click', function (e) {
+        var delIdx = e.target.getAttribute('data-adm-del-sale');
+        if (delIdx != null) {
+          draftPresets.sale.splice(parseInt(delIdx, 10), 1);
+          renderAdminPresetsDraft();
+          return;
+        }
+        var moveIdx = e.target.getAttribute('data-adm-move-sale');
+        var dir = parseInt(e.target.getAttribute('data-dir'), 10);
+        if (moveIdx != null && dir) {
+          var idx = parseInt(moveIdx, 10);
+          var target = idx + dir;
+          if (target >= 0 && target < draftPresets.sale.length) {
+            var tmp = draftPresets.sale[idx];
+            draftPresets.sale[idx] = draftPresets.sale[target];
+            draftPresets.sale[target] = tmp;
+            renderAdminPresetsDraft();
+          }
+        }
+      });
+
+      document.getElementById('adm-exp-presets-list').addEventListener('click', function (e) {
+        var delIdx = e.target.getAttribute('data-adm-del-exp');
+        if (delIdx != null) {
+          draftPresets.expense.splice(parseInt(delIdx, 10), 1);
+          renderAdminPresetsDraft();
+          return;
+        }
+        var moveIdx = e.target.getAttribute('data-adm-move-exp');
+        var dir = parseInt(e.target.getAttribute('data-dir'), 10);
+        if (moveIdx != null && dir) {
+          var idx = parseInt(moveIdx, 10);
+          var target = idx + dir;
+          if (target >= 0 && target < draftPresets.expense.length) {
+            var tmp = draftPresets.expense[idx];
+            draftPresets.expense[idx] = draftPresets.expense[target];
+            draftPresets.expense[target] = tmp;
+            renderAdminPresetsDraft();
+          }
+        }
+      });
+
+      document.getElementById('btn-adm-toggle-maint-now').addEventListener('click', function () {
+        var nextMaint = !document.getElementById('adm-maintenance-mode').checked;
+        document.getElementById('adm-maintenance-mode').checked = nextMaint;
+        store.config.maintenanceMode = nextMaint;
+        store.config.maintenanceMessage = document.getElementById('adm-maintenance-msg').value.trim() || store.config.maintenanceMessage || DEFAULT_CONFIG.maintenanceMessage;
+        store.config.maintenanceImage = document.getElementById('adm-maintenance-img').value.trim() || DEFAULT_MAINT_IMG;
+        persist();
+        renderAll();
+        toast(nextMaint ? 'App colocado em manutenção' : 'Manutenção desativada');
+      });
+
+      document.getElementById('btn-adm-save').addEventListener('click', function () {
+        var newTitle = document.getElementById('adm-brand-title').value.trim();
+        var newSub = document.getElementById('adm-brand-sub').value.trim();
+        var newCurr = document.getElementById('adm-currency').value.trim() || 'R$';
+        var newDefTheme = document.getElementById('adm-default-theme').value === 'dark' ? 'dark' : 'light';
+        var newDefMobile = document.getElementById('adm-default-mobile').value === 'mobile';
+        var newPin = document.getElementById('adm-new-pin').value.trim();
+
+        store.config.brandTitle = newTitle || 'Meu Caixa';
+        store.config.brandSub = newSub;
+        store.config.currency = newCurr;
+        store.config.defaultTheme = newDefTheme;
+        store.config.defaultMobile = newDefMobile;
+        store.theme = newDefTheme;
+        store.mobileMode = newDefMobile;
+        store.config.requireCustomerOnFiado = document.getElementById('adm-require-customer').checked;
+        store.config.defaultDrinkPay = document.getElementById('adm-default-pay').value || 'Pix';
+        store.config.maintenanceMode = document.getElementById('adm-maintenance-mode').checked;
+        store.config.maintenanceMessage = document.getElementById('adm-maintenance-msg').value.trim() || DEFAULT_CONFIG.maintenanceMessage;
+        store.config.maintenanceImage = document.getElementById('adm-maintenance-img').value.trim() || DEFAULT_MAINT_IMG;
+
+        if (newPin) {
+          store.config.pin = newPin;
+        }
+
+        document.querySelectorAll('#adm-drinks-container [data-adm-drink-idx]').forEach(function (row) {
+          var idx = parseInt(row.getAttribute('data-adm-drink-idx'), 10);
+          var d = store.config.drinks[idx];
+          if (!d) return;
+          var dName = row.querySelector('.adm-d-name').value.trim();
+          var dPrice = Math.max(0, Number(row.querySelector('.adm-d-price').value) || 0);
+          var dStep = Math.max(1, parseInt(row.querySelector('.adm-d-step').value, 10) || 5);
+          if (dName) d.name = dName;
+          d.price = dPrice;
+          d.step = dStep;
+        });
+
+        store.config.salePresets = JSON.parse(JSON.stringify(draftPresets.sale));
+        store.config.expensePresets = JSON.parse(JSON.stringify(draftPresets.expense));
+
+        persist();
+        closeModal('modal-admin-panel');
+        renderAll();
+        toast('Configurações salvas');
+      });
+
+      document.getElementById('btn-adm-clear-fiado').addEventListener('click', function () {
+        store.sales = store.sales.filter(function (s) { return s.status !== 'fiado'; });
+        persist();
+        renderAll();
+        toast('Contas de fiado removidas');
+      });
+
+      document.getElementById('btn-adm-reset-defaults').addEventListener('click', function () {
+        var oldPin = store.config.pin;
+        store.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        store.config.pin = oldPin;
+        persist();
+        openAdminPanel();
+        renderAll();
+        toast('Padrões restaurados');
+      });
+
+      document.getElementById('btn-adm-wipe-all').addEventListener('click', function () {
+        var fresh = cloneDefault();
+        fresh.config.pin = store.config.pin;
+        store = fresh;
+        persist();
+        closeModal('modal-admin-panel');
+        renderAll();
+        toast('Todos os dados foram apagados');
+      });
+
+      // =====================================================================
+      // EVENTOS GERAIS
+      // =====================================================================
+      document.querySelectorAll('[data-pick-user]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          ui.selectedLoginUser = btn.getAttribute('data-pick-user');
+          syncLoginPickerUI();
+        });
+      });
+
+      document.getElementById('form-login').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (ui.selectedLoginUser === 'guilherme') {
+          ui.currentUser = 'guilherme';
+          ui.adminAuthenticated = true;
+        } else {
+          ui.currentUser = 'lili';
+          ui.adminAuthenticated = false;
+        }
+        document.getElementById('login-screen').classList.add('hidden');
+        renderAll();
+        toast('Bem-vindo(a), ' + (ui.currentUser === 'guilherme' ? 'Guilherme' : 'Lili'));
+      });
+
+      document.getElementById('btn-switch-user').addEventListener('click', function () {
+        openLoginScreen();
+      });
+
+      document.getElementById('btn-maint-switch-user').addEventListener('click', function () {
+        openLoginScreen();
+      });
+
+      document.querySelectorAll('[data-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      document.getElementById('btn-mobile-mode').addEventListener('click', function () {
+        store.mobileMode = !store.mobileMode;
+        persist();
+        renderAll();
+        toast(store.mobileMode ? 'Modo celular ativado' : 'Modo normal ativado');
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', function () {
+        store.theme = store.theme === 'dark' ? 'light' : 'dark';
+        persist();
+        renderAll();
+      });
+
+      document.getElementById('drinks-grid').addEventListener('click', function (e) {
+        var btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.hasAttribute('data-sell-drink-id')) {
+          sellDrinkDirect(btn.getAttribute('data-sell-drink-id'), btn.getAttribute('data-sell-qty'));
+        }
+      });
+
+      document.getElementById('sale-presets').addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-sale-preset]');
+        if (!chip) return;
+        var idx = parseInt(chip.getAttribute('data-sale-preset'), 10);
+        var p = store.config.salePresets[idx];
+        if (!p) return;
+        document.getElementById('sale-desc').value = p.name;
+        if (Number(p.price) > 0) {
+          document.getElementById('sale-price').value = Number(p.price);
+        }
+        updateFiadoPreviews();
+      });
+
+      document.getElementById('sale-pay').addEventListener('change', updateFiadoPreviews);
+      document.getElementById('sale-customer').addEventListener('input', updateFiadoPreviews);
+      document.getElementById('sale-qty').addEventListener('input', updateFiadoPreviews);
+      document.getElementById('sale-price').addEventListener('input', updateFiadoPreviews);
+      document.getElementById('acc-customer').addEventListener('input', updateFiadoPreviews);
+      document.getElementById('acc-qty').addEventListener('input', updateFiadoPreviews);
+      document.getElementById('acc-price').addEventListener('input', updateFiadoPreviews);
+
+      document.getElementById('form-sale').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var ok = registerSale(
+          document.getElementById('sale-desc').value,
+          document.getElementById('sale-qty').value,
+          document.getElementById('sale-price').value,
+          document.getElementById('sale-pay').value,
+          document.getElementById('sale-customer').value
+        );
+        if (ok) {
+          document.getElementById('sale-desc').value = '';
+          document.getElementById('sale-qty').value = '1';
+          document.getElementById('sale-price').value = '';
+          document.getElementById('sale-customer').value = '';
+          updateFiadoPreviews();
+        }
+      });
+
+      document.getElementById('form-register-client').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nameInput = document.getElementById('reg-client-name');
+        var noteInput = document.getElementById('reg-client-phone');
+        var name = nameInput.value.trim();
+        var note = noteInput.value.trim();
+        if (!name) {
+          toast('Digite o nome do cliente');
+          return;
+        }
+        ensureClientRegistered(name, note);
+        persist();
+        nameInput.value = '';
+        noteInput.value = '';
+        renderAll();
+        toast('Cliente "' + name + '" cadastrado');
+      });
+
+      document.getElementById('fiado-search').addEventListener('input', renderAll);
+
+      document.addEventListener('click', function (e) {
+        var fqBtn = e.target.closest('[data-fq-add]');
+        if (fqBtn) {
+          var custName = fqBtn.getAttribute('data-fq-add');
+          var card = fqBtn.closest('.fiado-client-card');
+          var descInput = card ? card.querySelector('.fq-desc') : null;
+          var qtyInput = card ? card.querySelector('.fq-qty') : null;
+          var priceInput = card ? card.querySelector('.fq-price') : null;
+          var d = descInput ? descInput.value.trim() : '';
+          var q = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 1;
+          var p = priceInput ? Number(priceInput.value) || 0 : 0;
+          if (!d || p <= 0) {
+            toast('Informe o item e o valor');
+            return;
+          }
+          registerSale(d, q, p, 'Fiado', custName);
+          return;
+        }
+        var payBtn = e.target.closest('[data-acc-pay]');
+        if (payBtn) {
+          openReceiveModal(payBtn.getAttribute('data-acc-pay'));
+          return;
+        }
+        var addItemBtn = e.target.closest('[data-acc-add]');
+        if (addItemBtn) {
+          openNewAccountModal(addItemBtn.getAttribute('data-acc-add'));
+          return;
+        }
+        var delSaleBtn = e.target.closest('[data-del-sale]');
+        if (delSaleBtn) {
+          var sid = delSaleBtn.getAttribute('data-del-sale');
+          store.sales = store.sales.filter(function (s) { return s.id !== sid; });
+          persist();
+          renderAll();
+          toast('Lançamento removido');
+          return;
+        }
+        var delExpBtn = e.target.closest('[data-del-exp]');
+        if (delExpBtn) {
+          var eid = delExpBtn.getAttribute('data-del-exp');
+          store.expenses = store.expenses.filter(function (ex) { return ex.id !== eid; });
+          persist();
+          renderAll();
+          toast('Gasto removido');
+        }
+      });
+
+      document.getElementById('exp-date').value = todayISO();
+
+      document.getElementById('expense-presets').addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-exp-preset]');
+        if (!chip) return;
+        var idx = parseInt(chip.getAttribute('data-exp-preset'), 10);
+        var p = store.config.expensePresets[idx];
+        if (!p) return;
+        document.getElementById('exp-desc').value = p.name;
+        if (Number(p.amount) > 0) {
+          document.getElementById('exp-amount').value = Number(p.amount);
+        }
+      });
+
+      document.getElementById('form-expense').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var desc = document.getElementById('exp-desc').value.trim();
+        var amount = Number(document.getElementById('exp-amount').value) || 0;
+        var date = document.getElementById('exp-date').value || todayISO();
+        if (!desc || amount <= 0) {
+          toast('Preencha descrição e valor');
+          return;
+        }
+        store.expenses.unshift({
+          id: uid('exp'),
+          desc: desc,
+          amount: Number(amount.toFixed(2)),
+          date: date,
+          time: nowTimeStr(),
+          ts: Date.now()
+        });
+        persist();
+        document.getElementById('exp-desc').value = '';
+        document.getElementById('exp-amount').value = '';
+        renderAll();
+        toast('Gasto salvo');
+      });
+
+      document.getElementById('exp-filter').addEventListener('change', renderAll);
+      document.getElementById('hist-search').addEventListener('input', renderAll);
+      document.getElementById('hist-scope').addEventListener('change', renderAll);
+
+      document.getElementById('btn-copy-whatsapp').addEventListener('click', function () {
+        var today = todayISO();
+        var todaySales = store.sales.filter(function (s) { return s.date === today && s.status === 'pago'; });
+        var todayExpenses = store.expenses.filter(function (e) { return e.date === today; });
+        var fiadoSales = store.sales.filter(function (s) { return s.status === 'fiado'; });
+
+        var vendido = todaySales.reduce(function (sum, s) { return sum + Number(s.total || 0); }, 0);
+        var gasto = todayExpenses.reduce(function (sum, e) { return sum + Number(e.amount || 0); }, 0);
+        var fiado = fiadoSales.reduce(function (sum, s) { return sum + Number(s.total || 0); }, 0);
+        var saldo = vendido - gasto;
+
+        var lines = [
+          '*' + (store.config.brandTitle || 'Meu Caixa') + ' — ' + formatDateBR(today) + '*',
+          'Vendido hoje: ' + brl(vendido),
+          'Gasto hoje: ' + brl(gasto),
+          'Saldo líquido: ' + brl(saldo),
+          'Fiado pendente: ' + brl(fiado)
+        ];
+        var text = lines.join('\n');
+
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast('Resumo copiado para o WhatsApp');
+        } catch (err) {
+          toast('Não foi possível copiar');
+        }
+        document.body.removeChild(ta);
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'meu-caixa-' + todayISO() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast('Backup JSON exportado');
+      });
+
+      document.getElementById('btn-import-json-trigger').addEventListener('click', function () {
+        document.getElementById('import-json-file').click();
+      });
+
+      document.getElementById('import-json-file').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var imported = JSON.parse(ev.target.result);
+            if (!imported || typeof imported !== 'object') throw new Error('inválido');
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+            store = loadStore();
+            renderAll();
+            toast('Backup importado com sucesso');
+          } catch (err) {
+            toast('Arquivo JSON inválido');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-reset-day').addEventListener('click', function () {
+        var today = todayISO();
+        store.sales = store.sales.filter(function (s) { return s.status === 'fiado' || s.date !== today; });
+        store.expenses = store.expenses.filter(function (e) { return e.date !== today; });
+        persist();
+        renderAll();
+        toast('Dia resetado');
+      });
+
+      renderAll();
+      openLoginScreen();
+    })();
+  </script>
 </body>
-</html>	
+</html>
