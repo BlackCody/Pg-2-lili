@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Meu Caixa" />
   <link id="pwa-manifest-link" rel="manifest" />
-  <title>Meu Caixa — Controle de Vendas, Fiado & Gastos</title>
+  <title>Meu Caixa — Controle de Vendas, Fiado &amp; Gastos</title>
   <style>
     /* =====================================================================
        DESIGN TOKENS — TEMA CLARO (PADRÃO) E TEMA ESCURO
@@ -280,7 +280,7 @@
     ===================================================================== */
     .tabs-desktop {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       padding: 5px;
       background: var(--surface-soft);
@@ -317,7 +317,7 @@
 
     body.mobile-mode .bottom-nav {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       position: fixed;
       left: 50%;
       bottom: 12px;
@@ -338,7 +338,7 @@
       }
       body:not(.mobile-mode) .bottom-nav {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         position: fixed;
         left: 12px;
         right: 12px;
@@ -625,14 +625,6 @@
     /* =====================================================================
        CONTAS / FIADO, GASTOS E HISTÓRICO
     ===================================================================== */
-    .client-register-box {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
     .fiado-summary-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -667,60 +659,11 @@
       margin-top: 2px;
     }
 
-    .account-box {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-
-    .account-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .account-items {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .account-item-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-    }
-
-    .account-item-line:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
     .account-item-meta {
       display: block;
       font-size: 11px;
       color: var(--text-muted);
       margin-top: 2px;
-    }
-
-    .account-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 10px;
-      justify-content: flex-end;
-      flex-wrap: wrap;
     }
 
     .btn-receive {
@@ -1152,13 +1095,6 @@
       display: block;
     }
 
-    .login-user-role {
-      font-size: 11px;
-      color: var(--text-secondary);
-      display: block;
-      margin-top: 2px;
-    }
-
     .fiado-client-card {
       border: 1px solid var(--border);
       background: var(--bg);
@@ -1214,6 +1150,110 @@
       border-radius: var(--radius-sm);
       background: var(--surface);
       border: 1px solid var(--border);
+    }
+
+    .cash-change-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(5, 150, 105, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .fiado-paid-mini {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .troco-result-box {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .troco-result-box.ok {
+      background: var(--emerald-soft);
+      border-color: rgba(5, 150, 105, 0.35);
+    }
+
+    .troco-result-box.missing {
+      background: var(--rose-soft);
+      border-color: rgba(225, 29, 72, 0.35);
+    }
+
+    .troco-big-val {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+    }
+
+    .troco-target-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .troco-target-btn {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .troco-target-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .numpad-btn {
+      padding: 13px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .numpad-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .numpad-btn.accent {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    body.dark .numpad-btn.accent {
+      color: #06281E;
     }
   </style>
 </head>
@@ -1301,6 +1341,7 @@
       <nav class="tabs-desktop" role="tablist">
         <button type="button" class="tab-btn active" data-tab="vendas">Vendas</button>
         <button type="button" class="tab-btn" data-tab="fiado">Fiado</button>
+        <button type="button" class="tab-btn" data-tab="troco">Troco</button>
         <button type="button" class="tab-btn" data-tab="gastos">Gastos</button>
         <button type="button" class="tab-btn" data-tab="caixa">Caixa</button>
       </nav>
@@ -1313,6 +1354,7 @@
               <h2 class="section-title">Bebidas — Venda Direta</h2>
               <p class="section-sub">Toque para vender na hora, sem controle de estoque</p>
             </div>
+            <button type="button" class="btn-soft" id="btn-undo-last-sale" title="Desfazer última venda registrada">Desfazer Última</button>
           </div>
           <div class="drinks-grid" id="drinks-grid"></div>
         </section>
@@ -1353,11 +1395,17 @@
                   <option value="Fiado">Fiado (Conta do Cliente)</option>
                 </select>
               </div>
-              <div class="field">
+              <div class="field" id="sale-customer-wrap">
                 <label for="sale-customer">Cliente (se for Fiado)</label>
                 <input type="text" id="sale-customer" list="fiado-customers-datalist" placeholder="Ex: João da Silva" />
               </div>
+              <div class="field hidden" id="sale-cash-received-wrap">
+                <label for="sale-cash-received">Valor Recebido em Dinheiro (Troco)</label>
+                <input type="number" id="sale-cash-received" min="0" step="0.01" placeholder="Ex: 50,00" />
+              </div>
             </div>
+
+            <div id="sale-cash-change" class="cash-change-box hidden"></div>
 
             <div id="sale-fiado-preview" class="fiado-preview-box hidden"></div>
 
@@ -1374,6 +1422,7 @@
               <h2 class="section-title">Clientes do Fiado</h2>
               <p class="section-sub">Cadastre o cliente e lance itens na conta direto no cartão dele</p>
             </div>
+            <button type="button" class="btn-outline" id="btn-copy-all-fiado">Copiar Todos (WhatsApp)</button>
           </div>
 
           <form id="form-register-client">
@@ -1421,6 +1470,67 @@
             </div>
           </div>
           <div id="fiado-list"></div>
+        </section>
+      </main>
+
+      <!-- ABA: CALCULADORA DE TROCO RÁPIDO -->
+      <main id="tab-troco" class="hidden">
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Calculadora de Troco Rápido</h2>
+              <p class="section-sub">Informe quanto deu a conta e quanto o cliente entregou</p>
+            </div>
+            <button type="button" class="btn-soft" id="btn-troco-clear">Limpar</button>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="troco-conta">Valor da Conta (R$)</label>
+              <input type="number" id="troco-conta" min="0" step="0.01" placeholder="Ex: 17,50" />
+            </div>
+            <div class="field">
+              <label for="troco-recebido">Quanto o Cliente Deu (R$)</label>
+              <input type="number" id="troco-recebido" min="0" step="0.01" placeholder="Ex: 20,00 ou 50,00" />
+            </div>
+          </div>
+
+          <div class="troco-target-row">
+            <button type="button" class="troco-target-btn active" id="troco-target-conta" data-troco-target="troco-conta">Digitando: Valor da Conta</button>
+            <button type="button" class="troco-target-btn" id="troco-target-recebido" data-troco-target="troco-recebido">Digitando: Valor Recebido</button>
+          </div>
+
+          <div class="section-sub" style="margin-bottom:6px;">Atalhos do quanto o cliente deu:</div>
+          <div class="presets-row" id="troco-cash-presets">
+            <button type="button" class="preset-chip" data-troco-cash="exact">Valor Exato</button>
+            <button type="button" class="preset-chip" data-troco-cash="10">R$ 10</button>
+            <button type="button" class="preset-chip" data-troco-cash="20">R$ 20</button>
+            <button type="button" class="preset-chip" data-troco-cash="50">R$ 50</button>
+            <button type="button" class="preset-chip" data-troco-cash="100">R$ 100</button>
+          </div>
+
+          <div class="troco-result-box tabular" id="troco-result-box">
+            <div class="section-sub" id="troco-status-label">Troco a devolver ao cliente</div>
+            <div class="troco-big-val" id="troco-result-value">R$ 0,00</div>
+            <div class="section-sub" id="troco-detail-text" style="margin-top:6px;">Digite a conta e o valor recebido para calcular.</div>
+          </div>
+
+          <div class="numpad-grid tabular" id="troco-numpad">
+            <button type="button" class="numpad-btn" data-numpad-key="1">1</button>
+            <button type="button" class="numpad-btn" data-numpad-key="2">2</button>
+            <button type="button" class="numpad-btn" data-numpad-key="3">3</button>
+            <button type="button" class="numpad-btn" data-numpad-key="4">4</button>
+            <button type="button" class="numpad-btn" data-numpad-key="5">5</button>
+            <button type="button" class="numpad-btn" data-numpad-key="6">6</button>
+            <button type="button" class="numpad-btn" data-numpad-key="7">7</button>
+            <button type="button" class="numpad-btn" data-numpad-key="8">8</button>
+            <button type="button" class="numpad-btn" data-numpad-key="9">9</button>
+            <button type="button" class="numpad-btn" data-numpad-key=".">,</button>
+            <button type="button" class="numpad-btn" data-numpad-key="0">0</button>
+            <button type="button" class="numpad-btn" data-numpad-key="back">⌫</button>
+            <button type="button" class="numpad-btn" data-numpad-key="clear">C</button>
+            <button type="button" class="numpad-btn accent" style="grid-column: span 2;" data-numpad-key="next">Próximo Campo →</button>
+          </div>
         </section>
       </main>
 
@@ -1500,9 +1610,19 @@
             </div>
           </div>
 
-          <div class="form-row-2" style="margin-bottom:8px;">
+          <div class="form-row-3" style="margin-bottom:8px;">
             <div class="field" style="margin-bottom:0;">
               <input type="search" id="hist-search" placeholder="Buscar item, cliente ou descrição..." />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <select id="hist-method-filter">
+                <option value="all">Todas as formas</option>
+                <option value="Pix">Pix</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Cartão">Cartão</option>
+                <option value="Fiado">Fiado</option>
+                <option value="Gasto">Gasto</option>
+              </select>
             </div>
             <div class="field" style="margin-bottom:0;">
               <select id="hist-scope">
@@ -1519,7 +1639,7 @@
 
     <!-- Rodapé Discreto (Gatilho Admin: 3 cliques em 2s) -->
     <footer class="subtle-footer">
-      <span id="secret-admin-trigger" class="secret-trigger">v3.4 • © 2026</span>
+      <span id="secret-admin-trigger" class="secret-trigger">v3.5 • © 2026</span>
     </footer>
   </div>
 
@@ -1540,6 +1660,7 @@
   <nav class="bottom-nav" aria-label="Navegação principal">
     <button type="button" class="bottom-btn active" data-tab="vendas">Vendas</button>
     <button type="button" class="bottom-btn" data-tab="fiado">Fiado</button>
+    <button type="button" class="bottom-btn" data-tab="troco">Troco</button>
     <button type="button" class="bottom-btn" data-tab="gastos">Gastos</button>
     <button type="button" class="bottom-btn" data-tab="caixa">Caixa</button>
   </nav>
@@ -1720,9 +1841,13 @@
           <label for="adm-maintenance-msg">Frase exibida na tela de manutenção</label>
           <input type="text" id="adm-maintenance-msg" placeholder="Ex: Estamos em manutenção, voltamos em breve." />
         </div>
-        <div class="field" style="margin-bottom:0;">
+        <div class="field" style="margin-bottom:6px;">
           <label for="adm-maintenance-img">URL da Imagem na tela de manutenção</label>
-          <input type="text" id="adm-maintenance-img" placeholder="https://... ou deixe vazio para imagem padrão" />
+          <input type="text" id="adm-maintenance-img" placeholder="https://... ou envie um arquivo abaixo" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="adm-maintenance-file">Ou escolher imagem do aparelho</label>
+          <input type="file" id="adm-maintenance-file" accept="image/*" />
         </div>
       </div>
 
@@ -1828,6 +1953,7 @@
         return {
           theme: DEFAULT_CONFIG.defaultTheme,
           mobileMode: DEFAULT_CONFIG.defaultMobile,
+          savedUser: null,
           config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
           clients: [],
           sales: [],
@@ -1865,6 +1991,7 @@
           return {
             theme: parsed.theme === 'dark' ? 'dark' : 'light',
             mobileMode: Boolean(parsed.mobileMode),
+            savedUser: (parsed.savedUser === 'guilherme' || parsed.savedUser === 'lili') ? parsed.savedUser : null,
             config: cfg,
             clients: Array.isArray(parsed.clients) ? parsed.clients : [],
             sales: Array.isArray(parsed.sales) ? parsed.sales : [],
@@ -1879,7 +2006,8 @@
       var ui = {
         tab: 'vendas',
         currentUser: null,
-        selectedLoginUser: 'guilherme',
+        selectedLoginUser: store.savedUser || 'guilherme',
+        trocoTargetId: 'troco-conta',
         adminAuthenticated: false,
         clickTimestamps: []
       };
@@ -1896,6 +2024,23 @@
         var num = Number(val) || 0;
         var prefix = (store.config && store.config.currency) ? store.config.currency : 'R$';
         return prefix + ' ' + num.toFixed(2).replace('.', ',');
+      }
+
+      function copyPlainText(text, successMsg) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast(successMsg || 'Copiado');
+        } catch (err) {
+          toast('Não foi possível copiar');
+        }
+        document.body.removeChild(ta);
       }
 
       var toastTimer = null;
@@ -1943,13 +2088,31 @@
       function openLoginScreen() {
         ui.currentUser = null;
         ui.adminAuthenticated = false;
+        ui.selectedLoginUser = store.savedUser || ui.selectedLoginUser || 'guilherme';
         syncLoginPickerUI();
         document.getElementById('login-screen').classList.remove('hidden');
       }
 
+      function activateUserSession(userKey, showToast) {
+        if (userKey === 'guilherme') {
+          ui.currentUser = 'guilherme';
+          ui.adminAuthenticated = true;
+        } else {
+          ui.currentUser = 'lili';
+          ui.adminAuthenticated = false;
+        }
+        store.savedUser = ui.currentUser;
+        persist();
+        document.getElementById('login-screen').classList.add('hidden');
+        renderAll();
+        if (showToast) {
+          toast('Bem-vindo(a), ' + (ui.currentUser === 'guilherme' ? 'Guilherme' : 'Lili'));
+        }
+      }
+
       function setTab(tabName) {
         ui.tab = tabName;
-        ['vendas', 'fiado', 'gastos', 'caixa'].forEach(function (t) {
+        ['vendas', 'fiado', 'troco', 'gastos', 'caixa'].forEach(function (t) {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
         });
         document.querySelectorAll('.tab-btn').forEach(function (b) {
@@ -1992,12 +2155,14 @@
             createdAt: c.createdAt || '',
             totalDebt: 0,
             lastDate: c.createdAt || '',
-            items: []
+            items: [],
+            paidItems: []
           };
         });
 
         store.sales.forEach(function (s) {
-          if (s.status !== 'fiado') return;
+          var isCustomerEntry = s.status === 'fiado' || (s.customer && String(s.customer).trim() !== '');
+          if (!isCustomerEntry) return;
           var name = (s.customer || 'Cliente sem nome').trim();
           var key = name.toLowerCase();
           if (!map[key]) {
@@ -2008,14 +2173,19 @@
               createdAt: s.date || todayISO(),
               totalDebt: 0,
               lastDate: s.date || todayISO(),
-              items: []
+              items: [],
+              paidItems: []
             };
           }
-          map[key].totalDebt = Number((map[key].totalDebt + Number(s.total || 0)).toFixed(2));
           if (!map[key].lastDate || (s.date || '') > map[key].lastDate) {
             map[key].lastDate = s.date || todayISO();
           }
-          map[key].items.push(s);
+          if (s.status === 'fiado') {
+            map[key].totalDebt = Number((map[key].totalDebt + Number(s.total || 0)).toFixed(2));
+            map[key].items.push(s);
+          } else if (s.status === 'pago') {
+            map[key].paidItems.push(s);
+          }
         });
 
         return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
@@ -2035,12 +2205,35 @@
       }
 
       function updateFiadoPreviews() {
-        var isFiadoSale = document.getElementById('sale-pay').value === 'Fiado';
+        var payMethod = document.getElementById('sale-pay').value;
+        var isFiadoSale = payMethod === 'Fiado';
+        var isCashSale = payMethod === 'Dinheiro';
         var custName = document.getElementById('sale-customer').value.trim();
         var qty = Math.max(1, parseInt(document.getElementById('sale-qty').value, 10) || 1);
         var price = Math.max(0, Number(document.getElementById('sale-price').value) || 0);
         var addTotal = qty * price;
         var prevEl = document.getElementById('sale-fiado-preview');
+
+        document.getElementById('sale-customer-wrap').classList.toggle('hidden', isCashSale);
+        document.getElementById('sale-cash-received-wrap').classList.toggle('hidden', !isCashSale);
+
+        var changeBox = document.getElementById('sale-cash-change');
+        if (isCashSale && addTotal > 0) {
+          var receivedCash = Number(document.getElementById('sale-cash-received').value) || 0;
+          if (receivedCash > 0) {
+            var diff = Number((receivedCash - addTotal).toFixed(2));
+            changeBox.classList.remove('hidden');
+            changeBox.innerHTML = diff >= 0
+              ? 'Total da venda: <strong>' + brl(addTotal) + '</strong> • Troco a devolver: <strong class="text-emerald">' + brl(diff) + '</strong>'
+              : 'Total da venda: <strong>' + brl(addTotal) + '</strong> • Falta receber: <strong class="text-rose">' + brl(Math.abs(diff)) + '</strong>';
+          } else {
+            changeBox.classList.remove('hidden');
+            changeBox.innerHTML = 'Total em dinheiro: <strong>' + brl(addTotal) + '</strong>. Digite o valor recebido para calcular o troco.';
+          }
+        } else {
+          changeBox.classList.add('hidden');
+          changeBox.textContent = '';
+        }
 
         if (!isFiadoSale) {
           prevEl.classList.add('hidden');
@@ -2060,6 +2253,51 @@
         var accAfter = accCurr + accAdd;
         document.getElementById('acc-debt-preview').innerHTML =
           'Já está devendo: <strong>' + brl(accCurr) + '</strong> • Valor desta conta: <strong>' + brl(accAdd) + '</strong> • Vai dever depois da conta: <strong class="text-amber">' + brl(accAfter) + '</strong>';
+      }
+
+      function getTrocoTip(troco) {
+        if (troco <= 0) return 'Sem troco para devolver.';
+        var cents = Math.round(troco * 100);
+        if (cents % 100 === 0) {
+          return 'Dica: troco redondo em notas ou moedas fechadas (' + brl(troco) + ').';
+        }
+        return 'Dica: separe primeiro os centavos/moedas e complete com notas (' + brl(troco) + ').';
+      }
+
+      function updateTrocoCalculator() {
+        var conta = Math.max(0, Number(document.getElementById('troco-conta').value) || 0);
+        var recebido = Math.max(0, Number(document.getElementById('troco-recebido').value) || 0);
+        var box = document.getElementById('troco-result-box');
+        var labelEl = document.getElementById('troco-status-label');
+        var valEl = document.getElementById('troco-result-value');
+        var detailEl = document.getElementById('troco-detail-text');
+
+        box.classList.remove('ok', 'missing');
+
+        if (conta <= 0 && recebido <= 0) {
+          labelEl.textContent = 'Troco a devolver ao cliente';
+          valEl.textContent = brl(0);
+          valEl.className = 'troco-big-val';
+          detailEl.textContent = 'Digite a conta e o valor recebido para calcular.';
+          return;
+        }
+
+        if (recebido < conta) {
+          var falta = Number((conta - recebido).toFixed(2));
+          box.classList.add('missing');
+          labelEl.textContent = 'Valor menor que a conta';
+          valEl.textContent = 'Falta ' + brl(falta);
+          valEl.className = 'troco-big-val text-rose';
+          detailEl.textContent = 'Conta: ' + brl(conta) + ' • Recebido: ' + brl(recebido) + ' • Peça mais ' + brl(falta) + ' ao cliente.';
+          return;
+        }
+
+        var troco = Number((recebido - conta).toFixed(2));
+        box.classList.add('ok');
+        labelEl.textContent = troco === 0 ? 'Pagamento exato (sem troco)' : 'Devolver ao cliente';
+        valEl.textContent = brl(troco);
+        valEl.className = 'troco-big-val text-emerald';
+        detailEl.textContent = 'Conta: ' + brl(conta) + ' • Recebido: ' + brl(recebido) + ' • ' + getTrocoTip(troco);
       }
 
       function renderAll() {
@@ -2163,6 +2401,15 @@
                 );
               }).join('');
 
+            var paidHtml = (acc.paidItems && acc.paidItems.length > 0)
+              ? '<div class="fiado-paid-mini">' +
+                  '<strong style="color:var(--emerald);">Pagamentos registrados:</strong>' +
+                  acc.paidItems.slice(0, 4).map(function (p) {
+                    return '<div>• ' + formatDateBR(p.paidDate || p.date) + ' — ' + brl(p.total) + ' (' + esc(p.method || 'Pix') + ') — ' + esc(p.desc) + '</div>';
+                  }).join('') +
+                '</div>'
+              : '';
+
             return (
               '<div class="fiado-client-card" data-fiado-customer="' + esc(acc.customer) + '">' +
                 '<div class="fiado-client-top">' +
@@ -2173,11 +2420,12 @@
                       (acc.lastDate ? '<span>Última data: ' + formatDateBR(acc.lastDate) + '</span>' : '') +
                     '</div>' +
                   '</div>' +
-                  '<div style="display:flex; align-items:center; gap:8px;">' +
-                    '<div style="text-align:right;">' +
+                  '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                    '<div style="text-align:right; margin-right:4px;">' +
                       '<div style="font-size:10px; color:var(--text-muted);">Dívida Atual</div>' +
                       '<div class="list-amount tabular ' + (acc.totalDebt > 0 ? 'text-amber' : 'text-emerald') + '" style="font-size:16px;">' + brl(acc.totalDebt) + '</div>' +
                     '</div>' +
+                    '<button type="button" class="btn-soft" data-copy-client-fiado="' + esc(acc.key) + '">WhatsApp</button>' +
                     (acc.totalDebt > 0 ? '<button type="button" class="btn-receive" data-acc-pay="' + esc(acc.key) + '">Receber</button>' : '') +
                   '</div>' +
                 '</div>' +
@@ -2188,6 +2436,7 @@
                   '<button type="button" class="btn-soft" data-fq-add="' + esc(acc.customer) + '">+ Lançar</button>' +
                 '</div>' +
                 '<div class="fiado-history-mini">' + rowsHtml + '</div>' +
+                paidHtml +
               '</div>'
             );
           }).join('');
@@ -2228,22 +2477,25 @@
 
         // Histórico na aba Caixa
         var scope = document.getElementById('hist-scope').value;
+        var methodFilter = document.getElementById('hist-method-filter').value;
         var query = (document.getElementById('hist-search').value || '').trim().toLowerCase();
         document.getElementById('history-sub').textContent = scope === 'today' ? 'Movimentações de hoje (' + formatDateBR(today) + ')' : 'Todas as movimentações';
 
         var combined = [];
         store.sales.forEach(function (s) {
           if (scope === 'today' && s.date !== today) return;
+          var mLabel = s.status === 'fiado' ? 'Fiado' : (s.method || 'Pix');
           combined.push({
             id: s.id,
             kind: 'sale',
+            methodKey: mLabel,
             date: s.date,
             time: s.time || '',
             ts: s.ts || 0,
             title: (s.qty > 1 ? s.qty + 'x ' : '') + s.desc,
             meta: s.status === 'fiado'
               ? 'Fiado • ' + (s.customer || 'Cliente') + ' • ' + formatDateBR(s.date)
-              : (s.method || 'Pix') + (s.customer ? ' • ' + s.customer : '') + ' • ' + formatDateBR(s.date),
+              : mLabel + (s.customer ? ' • ' + s.customer : '') + ' • ' + formatDateBR(s.date),
             amount: Number(s.total || 0),
             status: s.status
           });
@@ -2254,6 +2506,7 @@
           combined.push({
             id: e.id,
             kind: 'expense',
+            methodKey: 'Gasto',
             date: e.date,
             time: e.time || '',
             ts: e.ts || 0,
@@ -2263,6 +2516,12 @@
             status: 'gasto'
           });
         });
+
+        if (methodFilter && methodFilter !== 'all') {
+          combined = combined.filter(function (item) {
+            return item.methodKey === methodFilter;
+          });
+        }
 
         if (query) {
           combined = combined.filter(function (item) {
@@ -2297,6 +2556,7 @@
           }).join('');
 
         updateFiadoPreviews();
+        updateTrocoCalculator();
       }
 
       // =====================================================================
@@ -2364,6 +2624,17 @@
         renderAll();
         toast(isFiado ? 'Conta lançada para ' + (cleanCustomer || 'Cliente') : 'Venda registrada: ' + brl(total));
         return true;
+      }
+
+      function undoLastSale() {
+        if (!Array.isArray(store.sales) || store.sales.length === 0) {
+          toast('Nenhuma venda para desfazer');
+          return;
+        }
+        var removed = store.sales.shift();
+        persist();
+        renderAll();
+        toast('Desfeito: ' + (removed.qty > 1 ? removed.qty + 'x ' : '') + removed.desc);
       }
 
       // =====================================================================
@@ -2540,6 +2811,7 @@
         document.getElementById('adm-maintenance-mode').checked = Boolean(store.config.maintenanceMode);
         document.getElementById('adm-maintenance-msg').value = store.config.maintenanceMessage || '';
         document.getElementById('adm-maintenance-img').value = store.config.maintenanceImage || '';
+        document.getElementById('adm-maintenance-file').value = '';
         document.getElementById('adm-new-pin').value = '';
 
         document.getElementById('adm-drinks-container').innerHTML = store.config.drinks.map(function (d, i) {
@@ -2557,6 +2829,19 @@
         renderAdminPresetsDraft();
         openModal('modal-admin-panel');
       }
+
+      document.getElementById('adm-maintenance-file').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          if (typeof ev.target.result === 'string') {
+            document.getElementById('adm-maintenance-img').value = ev.target.result;
+            toast('Imagem carregada');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
 
       document.getElementById('secret-admin-trigger').addEventListener('click', function () {
         var now = Date.now();
@@ -2746,23 +3031,65 @@
 
       document.getElementById('form-login').addEventListener('submit', function (e) {
         e.preventDefault();
-        if (ui.selectedLoginUser === 'guilherme') {
-          ui.currentUser = 'guilherme';
-          ui.adminAuthenticated = true;
-        } else {
-          ui.currentUser = 'lili';
-          ui.adminAuthenticated = false;
+        activateUserSession(ui.selectedLoginUser, true);
+      });
+
+      function setTrocoTarget(targetId) {
+        ui.trocoTargetId = targetId === 'troco-recebido' ? 'troco-recebido' : 'troco-conta';
+        document.getElementById('troco-target-conta').classList.toggle('active', ui.trocoTargetId === 'troco-conta');
+        document.getElementById('troco-target-recebido').classList.toggle('active', ui.trocoTargetId === 'troco-recebido');
+      }
+
+      document.querySelectorAll('[data-troco-target]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setTrocoTarget(btn.getAttribute('data-troco-target'));
+        });
+      });
+
+      document.getElementById('troco-conta').addEventListener('focus', function () {
+        setTrocoTarget('troco-conta');
+      });
+
+      document.getElementById('troco-recebido').addEventListener('focus', function () {
+        setTrocoTarget('troco-recebido');
+      });
+
+      document.getElementById('troco-numpad').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-numpad-key]');
+        if (!btn) return;
+        var key = btn.getAttribute('data-numpad-key');
+        var input = document.getElementById(ui.trocoTargetId);
+        if (!input) return;
+
+        if (key === 'next') {
+          setTrocoTarget(ui.trocoTargetId === 'troco-conta' ? 'troco-recebido' : 'troco-conta');
+          return;
         }
-        document.getElementById('login-screen').classList.add('hidden');
-        renderAll();
-        toast('Bem-vindo(a), ' + (ui.currentUser === 'guilherme' ? 'Guilherme' : 'Lili'));
+
+        var current = String(input.value || '');
+        if (key === 'clear') {
+          input.value = '';
+        } else if (key === 'back') {
+          input.value = current.slice(0, -1);
+        } else if (key === '.') {
+          if (current.indexOf('.') === -1) {
+            input.value = current === '' ? '0.' : current + '.';
+          }
+        } else {
+          input.value = current + key;
+        }
+        updateTrocoCalculator();
       });
 
       document.getElementById('btn-switch-user').addEventListener('click', function () {
+        store.savedUser = null;
+        persist();
         openLoginScreen();
       });
 
       document.getElementById('btn-maint-switch-user').addEventListener('click', function () {
+        store.savedUser = null;
+        persist();
         openLoginScreen();
       });
 
@@ -2785,6 +3112,8 @@
         renderAll();
       });
 
+      document.getElementById('btn-undo-last-sale').addEventListener('click', undoLastSale);
+
       document.getElementById('drinks-grid').addEventListener('click', function (e) {
         var btn = e.target.closest('button');
         if (!btn) return;
@@ -2806,30 +3135,68 @@
         updateFiadoPreviews();
       });
 
+      document.getElementById('form-sale').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var desc = document.getElementById('sale-desc').value.trim();
+        var qty = Math.max(1, parseInt(document.getElementById('sale-qty').value, 10) || 1);
+        var price = Math.max(0, Number(document.getElementById('sale-price').value) || 0);
+        var method = document.getElementById('sale-pay').value;
+        var cust = document.getElementById('sale-customer').value.trim();
+        if (registerSale(desc, qty, price, method, cust)) {
+          document.getElementById('sale-desc').value = '';
+          document.getElementById('sale-qty').value = '1';
+          document.getElementById('sale-price').value = '';
+          document.getElementById('sale-cash-received').value = '';
+          updateFiadoPreviews();
+        }
+      });
+
       document.getElementById('sale-pay').addEventListener('change', updateFiadoPreviews);
       document.getElementById('sale-customer').addEventListener('input', updateFiadoPreviews);
       document.getElementById('sale-qty').addEventListener('input', updateFiadoPreviews);
       document.getElementById('sale-price').addEventListener('input', updateFiadoPreviews);
+      document.getElementById('sale-cash-received').addEventListener('input', updateFiadoPreviews);
       document.getElementById('acc-customer').addEventListener('input', updateFiadoPreviews);
       document.getElementById('acc-qty').addEventListener('input', updateFiadoPreviews);
       document.getElementById('acc-price').addEventListener('input', updateFiadoPreviews);
+      document.getElementById('troco-conta').addEventListener('input', updateTrocoCalculator);
+      document.getElementById('troco-recebido').addEventListener('input', updateTrocoCalculator);
 
-      document.getElementById('form-sale').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var ok = registerSale(
-          document.getElementById('sale-desc').value,
-          document.getElementById('sale-qty').value,
-          document.getElementById('sale-price').value,
-          document.getElementById('sale-pay').value,
-          document.getElementById('sale-customer').value
-        );
-        if (ok) {
-          document.getElementById('sale-desc').value = '';
-          document.getElementById('sale-qty').value = '1';
-          document.getElementById('sale-price').value = '';
-          document.getElementById('sale-customer').value = '';
-          updateFiadoPreviews();
+      document.getElementById('btn-troco-clear').addEventListener('click', function () {
+        document.getElementById('troco-conta').value = '';
+        document.getElementById('troco-recebido').value = '';
+        updateTrocoCalculator();
+        document.getElementById('troco-conta').focus();
+      });
+
+      document.getElementById('troco-cash-presets').addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-troco-cash]');
+        if (!chip) return;
+        var mode = chip.getAttribute('data-troco-cash');
+        var conta = Math.max(0, Number(document.getElementById('troco-conta').value) || 0);
+        if (mode === 'exact') {
+          document.getElementById('troco-recebido').value = conta > 0 ? conta.toFixed(2) : '';
+        } else {
+          document.getElementById('troco-recebido').value = Number(mode);
         }
+        updateTrocoCalculator();
+      });
+
+      document.getElementById('btn-copy-all-fiado').addEventListener('click', function () {
+        var openAccounts = getGroupedAccounts().filter(function (a) { return a.totalDebt > 0; });
+        if (openAccounts.length === 0) {
+          toast('Nenhuma conta em aberto no fiado');
+          return;
+        }
+        var totalGeral = openAccounts.reduce(function (sum, a) { return sum + a.totalDebt; }, 0);
+        var lines = [
+          '*Fiado em Aberto — ' + (store.config.brandTitle || 'Meu Caixa') + '*'
+        ];
+        openAccounts.forEach(function (a) {
+          lines.push('• *' + a.customer + '*: ' + brl(a.totalDebt));
+        });
+        lines.push('Total geral a receber: *' + brl(totalGeral) + '*');
+        copyPlainText(lines.join('\n'), 'Resumo de fiado copiado');
       });
 
       document.getElementById('form-register-client').addEventListener('submit', function (e) {
@@ -2853,6 +3220,24 @@
       document.getElementById('fiado-search').addEventListener('input', renderAll);
 
       document.addEventListener('click', function (e) {
+        var copyFiadoBtn = e.target.closest('[data-copy-client-fiado]');
+        if (copyFiadoBtn) {
+          var key = copyFiadoBtn.getAttribute('data-copy-client-fiado');
+          var acc = getGroupedAccounts().find(function (a) { return a.key === key; });
+          if (!acc) return;
+          var lines = [
+            '*Conta — ' + acc.customer + '*',
+            'Total em aberto: ' + brl(acc.totalDebt)
+          ];
+          if (acc.items && acc.items.length > 0) {
+            lines.push('Itens:');
+            acc.items.forEach(function (it) {
+              lines.push('• ' + formatDateBR(it.date) + ' — ' + it.qty + 'x ' + it.desc + ' (' + brl(it.total) + ')');
+            });
+          }
+          copyPlainText(lines.join('\n'), 'Conta de ' + acc.customer + ' copiada');
+          return;
+        }
         var fqBtn = e.target.closest('[data-fq-add]');
         if (fqBtn) {
           var custName = fqBtn.getAttribute('data-fq-add');
@@ -2939,6 +3324,7 @@
 
       document.getElementById('exp-filter').addEventListener('change', renderAll);
       document.getElementById('hist-search').addEventListener('input', renderAll);
+      document.getElementById('hist-method-filter').addEventListener('change', renderAll);
       document.getElementById('hist-scope').addEventListener('change', renderAll);
 
       document.getElementById('btn-copy-whatsapp').addEventListener('click', function () {
@@ -2959,22 +3345,7 @@
           'Saldo líquido: ' + brl(saldo),
           'Fiado pendente: ' + brl(fiado)
         ];
-        var text = lines.join('\n');
-
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          toast('Resumo copiado para o WhatsApp');
-        } catch (err) {
-          toast('Não foi possível copiar');
-        }
-        document.body.removeChild(ta);
+        copyPlainText(lines.join('\n'), 'Resumo copiado para o WhatsApp');
       });
 
       document.getElementById('btn-export-json').addEventListener('click', function () {
@@ -3024,7 +3395,11 @@
       });
 
       renderAll();
-      openLoginScreen();
+      if (store.savedUser) {
+        activateUserSession(store.savedUser, false);
+      } else {
+        openLoginScreen();
+      }
 
       // Registro dinâmico de Manifest e Service Worker para instalação como PWA no Chrome
       function setupPWA() {
