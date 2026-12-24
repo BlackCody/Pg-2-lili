@@ -189,6 +189,9 @@
           <button type="button" onclick="toggleTheme()" title="Alternar tema claro/escuro" class="p-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/10 transition cursor-pointer" aria-label="Alternar tema">
             <span id="themeIcon">🌙</span>
           </button>
+          <button type="button" onclick="downloadHtmlApp()" title="Baixar index.html no Chrome" class="px-2.5 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/25 text-[11px] font-bold transition cursor-pointer">
+            ⬇ HTML
+          </button>
         </div>
       </div>
 
@@ -478,11 +481,12 @@
       </div>
 
       <div class="rounded-3xl surface-card p-4 space-y-2.5">
-        <h3 class="text-sm font-extrabold">Backup JSON</h3>
+        <h3 class="text-sm font-extrabold">Backup JSON & Download</h3>
         <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="downloadHtmlApp()" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold cursor-pointer">Baixar index.html</button>
           <button type="button" onclick="exportData()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">Exportar</button>
           <button type="button" onclick="importData()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer">Importar</button>
-          <button type="button" onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer">Restaurar exemplo</button>
+          <button type="button" onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer">Zerar tudo</button>
         </div>
         <textarea id="backupJsonArea" rows="6" placeholder="Cole um JSON válido aqui para importar ou clique em Exportar..." class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 p-3 text-[11px] font-mono outline-none"></textarea>
       </div>
@@ -609,7 +613,7 @@
   <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-950 text-white text-xs font-bold shadow-xl border border-white/10"></div>
 
   <script>
-    const STORAGE_KEY = 'meu_bolso_pwa_v3';
+    const STORAGE_KEY = 'meu_bolso_pwa_v4_zero';
 
     const DEFAULT_STATE = {
       userName: 'Lins',
@@ -617,24 +621,13 @@
       theme: 'dark',
       viewMode: 'mobile',
       privacyMode: false,
-      balance: 1450.50,
-      monthlyBudget: 2500,
-      debts: [
-        { id: 1, person: 'Carlos', amount: 120, type: 'receber', dueDate: '2026-12-28', settled: false, date: 'Hoje' },
-        { id: 2, person: 'Internet Fibra', amount: 99.90, type: 'pagar', dueDate: '2026-12-26', settled: false, date: 'Ontem' }
-      ],
-      expenses: [
-        { id: 1, title: 'Mercado semanal', amount: 185.40, category: 'Alimentação', date: 'Hoje' },
-        { id: 2, title: 'Uber centro', amount: 24.90, category: 'Transporte', date: 'Hoje' },
-        { id: 3, title: 'Cinema', amount: 62.00, category: 'Lazer', date: 'Ontem' },
-        { id: 4, title: 'Padaria', amount: 19.50, category: 'Alimentação', date: '22/12' }
-      ],
-      goals: [
-        { id: 1, name: 'Reserva de Emergência', saved: 1200, target: 3000 },
-        { id: 2, name: 'Viagem Praia', saved: 650, target: 2000 },
-        { id: 3, name: 'Setup Trabalho', saved: 900, target: 1500 },
-        { id: 4, name: 'Fundo de Oportunidades', saved: 420, target: 1200 }
-      ]
+      balance: 0,
+      monthlyBudget: 0,
+      receivables: [],
+      debts: [],
+      expenses: [],
+      goals: [],
+      compassaHistory: []
     };
 
     const GOAL_GRADIENTS = [
@@ -656,9 +649,11 @@
         return {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
-          debts: Array.isArray(parsed.debts) ? parsed.debts : structuredClone(DEFAULT_STATE.debts),
-          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : structuredClone(DEFAULT_STATE.expenses),
-          goals: Array.isArray(parsed.goals) ? parsed.goals : structuredClone(DEFAULT_STATE.goals)
+          receivables: Array.isArray(parsed.receivables) ? parsed.receivables : [],
+          debts: Array.isArray(parsed.debts) ? parsed.debts : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+          compassaHistory: Array.isArray(parsed.compassaHistory) ? parsed.compassaHistory : []
         };
       } catch (err) {
         console.error('Erro ao carregar estado:', err);
@@ -672,6 +667,44 @@
       } catch (err) {
         console.error('Erro ao salvar estado:', err);
       }
+    }
+
+    function downloadHtmlApp() {
+      try {
+        const docClone = document.documentElement.cloneNode(true);
+        const splash = docClone.querySelector('#splashScreen');
+        if (splash) {
+          splash.style.opacity = '';
+          splash.style.display = '';
+        }
+        const toast = docClone.querySelector('#toastBox');
+        if (toast) toast.classList.add('hidden');
+        const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('Download de index.html iniciado no Chrome');
+      } catch (err) {
+        console.error('Falha no download:', err);
+        showToast('Não foi possível baixar o arquivo');
+      }
+    }
+
+    function resetDemoData() {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      applyTheme();
+      applyViewMode();
+      const box = document.getElementById('compassaMessages');
+      if (box) box.innerHTML = '';
+      renderAll();
+      showToast('Dados zerados com sucesso');
     }
 
     function showToast(msg) {
@@ -1161,15 +1194,6 @@
       }
     }
 
-    function resetDemoData() {
-      state = structuredClone(DEFAULT_STATE);
-      saveState();
-      applyTheme();
-      applyViewMode();
-      renderAll();
-      showToast('Dados de exemplo restaurados');
-    }
-
     /* COMPASSA AI */
     function toggleCompassa(open) {
       const modal = document.getElementById('compassaModal');
@@ -1177,12 +1201,17 @@
       modal.classList.toggle('hidden', !open);
       modal.classList.toggle('flex', open);
       const box = document.getElementById('compassaMessages');
-      if (open && box && !box.children.length) {
-        addCompassaMsg('Oi! Posso calcular seu limite diário, registrar dívidas ("Ana me deve 80"), gastos ou guardar em metas.', false);
+      if (open && box) {
+        box.innerHTML = '';
+        if (state.compassaHistory.length) {
+          state.compassaHistory.forEach(item => appendCompassaBubble(item.text, item.isUser));
+        } else {
+          appendCompassaBubble('Oi! Tudo zerado por aqui. Posso calcular seu limite diário, registrar dívidas, gastos ou guardar em metas.', false);
+        }
       }
     }
 
-    function addCompassaMsg(text, isUser) {
+    function appendCompassaBubble(text, isUser) {
       const box = document.getElementById('compassaMessages');
       if (!box) return;
       const bubble = document.createElement('div');
@@ -1192,6 +1221,13 @@
       bubble.textContent = text;
       box.appendChild(bubble);
       box.scrollTop = box.scrollHeight;
+    }
+
+    function addCompassaMsg(text, isUser) {
+      state.compassaHistory.push({ text, isUser });
+      if (state.compassaHistory.length > 40) state.compassaHistory.shift();
+      saveState();
+      appendCompassaBubble(text, isUser);
     }
 
     function sendCompassaQuick(text) {
@@ -1602,8 +1638,8 @@
       document.getElementById('debtPendingReceber').textContent = formatBRL(receber);
       document.getElementById('debtPendingPagar').textContent = formatBRL(pagar);
 
-      const budget = Math.max(1, Number(state.monthlyBudget) || 2500);
-      const budgetPct = Math.min(100, Math.round((gastos / budget) * 100));
+      const budget = Math.max(0, Number(state.monthlyBudget) || 0);
+      const budgetPct = budget > 0 ? Math.min(100, Math.round((gastos / budget) * 100)) : 0;
       document.getElementById('budgetUsageText').textContent = `${formatBRL(gastos)} / ${formatBRL(budget)}`;
       const budgetFill = document.getElementById('budgetBarFill');
       if (budgetFill) {
@@ -1736,8 +1772,27 @@
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
       applyViewMode();
+      injectChromeManifest();
       renderAll();
     });
+
+    function injectChromeManifest() {
+      try {
+        const manifest = {
+          name: 'Meu Bolso',
+          short_name: 'Meu Bolso',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#0e1322',
+          theme_color: '#1e2b6b'
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+    }
   </script>
 </body>
 </html>
