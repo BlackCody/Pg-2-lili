@@ -1778,19 +1778,53 @@
 
     function injectChromeManifest() {
       try {
+        const iconSvg = encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#1e2f73"/><text x="96" y="116" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="72" font-weight="900" fill="#ffffff">MB</text></svg>'
+        );
         const manifest = {
           name: 'Meu Bolso',
           short_name: 'Meu Bolso',
-          start_url: './',
+          start_url: '.',
+          scope: '.',
           display: 'standalone',
           background_color: '#0e1322',
-          theme_color: '#1e2b6b'
+          theme_color: '#1e2b6b',
+          icons: [
+            {
+              src: `data:image/svg+xml,${iconSvg}`,
+              sizes: '192x192 512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
         };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
+
+        let link = document.querySelector('link[rel="manifest"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'manifest';
+          document.head.appendChild(link);
+        }
+        link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+
+        const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (isSecure && 'serviceWorker' in navigator) {
+          const swCode = `
+            self.addEventListener('install', () => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request).catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl, { scope: './' })
+            .then(() => setTimeout(() => URL.revokeObjectURL(swUrl), 2000))
+            .catch(() => {});
+        }
       } catch (_) {}
     }
   </script>
