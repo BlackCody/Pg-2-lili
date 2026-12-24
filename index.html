@@ -38,6 +38,26 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: var(--page-bg);
     }
+
+    /* Orbes ambientais animados ao fundo */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      filter: blur(72px);
+      z-index: 0;
+      opacity: 0.42;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+    html.dark .ambient-orb {
+      opacity: 0.28;
+    }
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, -22px, 0) scale(1.06); }
+      100% { transform: translate3d(-14px, 16px, 0) scale(0.96); }
+    }
+
     @keyframes fadeInUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -66,13 +86,13 @@
     .chart-stage {
       position: relative;
       border-radius: 1.125rem;
-      background: linear-gradient(180deg, rgba(244, 247, 252, 0.92) 0%, rgba(235, 241, 250, 0.72) 100%);
+      background: linear-gradient(180deg, rgba(244, 247, 252, 0.94) 0%, rgba(235, 241, 250, 0.78) 100%);
       border: 1px solid rgba(30, 47, 115, 0.11);
       padding: 0.75rem;
       overflow: hidden;
     }
     html.dark .chart-stage {
-      background: linear-gradient(180deg, rgba(13, 17, 30, 0.92) 0%, rgba(9, 12, 22, 0.78) 100%);
+      background: linear-gradient(180deg, rgba(13, 17, 30, 0.94) 0%, rgba(9, 12, 22, 0.82) 100%);
       border-color: rgba(255, 255, 255, 0.08);
     }
     .chart-tooltip {
@@ -105,7 +125,12 @@
     }
   </style>
 </head>
-<body class="min-h-screen text-slate-900 dark:text-slate-100 antialiased">
+<body class="min-h-screen text-slate-900 dark:text-slate-100 antialiased relative">
+  <!-- Orbes ambientais de fundo -->
+  <div class="ambient-orb w-72 h-72 -top-16 -left-16 bg-indigo-500/45 dark:bg-indigo-600/35" aria-hidden="true"></div>
+  <div class="ambient-orb w-80 h-80 top-1/3 -right-24 bg-cyan-500/35 dark:bg-cyan-500/25" style="animation-delay:-5s" aria-hidden="true"></div>
+  <div class="ambient-orb w-64 h-64 bottom-10 left-1/4 bg-violet-500/30 dark:bg-violet-600/25" style="animation-delay:-9s" aria-hidden="true"></div>
+
   <!-- Tela Inicial (Splash / Boas-vindas) -->
   <div id="splashScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 transition-opacity duration-300" style="background: var(--page-bg);">
     <div class="w-full max-w-sm rounded-3xl surface-card p-6 sm:p-7 text-center shadow-2xl animate-fade-up">
@@ -117,7 +142,7 @@
         Olá, <span id="splashUserName" class="text-[#1e2f73] dark:text-indigo-300">Lins</span>
       </h1>
       <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-        Saldo por abas, metas em destaque, gráficos interativos e Compassa AI.
+        Guilherme Gabriel da Silva Lins • Controle de saldo, metas, dívidas, gastos e Compassa AI.
       </p>
       <div class="mt-5 rounded-2xl bg-slate-900/[0.04] dark:bg-white/[0.05] px-4 py-3 border border-slate-900/10 dark:border-white/10">
         <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Saldo disponível</div>
@@ -143,9 +168,9 @@
     </div>
   </div>
 
-  <!-- Container Principal -->
-  <div id="appShell" class="w-full mx-auto max-w-md transition-all duration-300 px-3 sm:px-5 pt-3 sm:pt-5 pb-28">
-    <!-- Cabeçalho em índigo profundo / ardósia (sem amarelo) -->
+  <!-- Container Principal (sem barra inferior fixa) -->
+  <div id="appShell" class="relative z-10 w-full mx-auto max-w-md transition-all duration-300 px-3 sm:px-5 pt-3 sm:pt-5 pb-24">
+    <!-- Cabeçalho em índigo profundo / ardósia -->
     <header class="rounded-3xl header-surface text-white p-4 sm:p-5 shadow-xl mb-4">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
@@ -174,7 +199,6 @@
         <button data-tab="gastos" onclick="switchTab('gastos')" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white/12 text-white hover:bg-white/20 cursor-pointer">Gastos</button>
         <button data-tab="metas" onclick="switchTab('metas')" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white/12 text-white hover:bg-white/20 cursor-pointer">Metas</button>
         <button data-tab="graficos" onclick="switchTab('graficos')" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white/12 text-white hover:bg-white/20 cursor-pointer">Gráficos</button>
-        <button data-tab="alertas" onclick="switchTab('alertas')" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white/12 text-white hover:bg-white/20 cursor-pointer">Alertas</button>
         <button data-tab="dados" onclick="switchTab('dados')" class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white/12 text-white hover:bg-white/20 cursor-pointer">Dados</button>
       </nav>
     </header>
@@ -206,10 +230,9 @@
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Atualize seu saldo e organize suas contas</p>
 
-            <div class="mt-4 grid grid-cols-3 gap-2">
-              <button type="button" onclick="adjustBalance(-50)" class="py-2.5 px-2 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-bold cursor-pointer">-50</button>
-              <button type="button" onclick="adjustBalance(50)" class="py-2.5 px-2 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-bold cursor-pointer">+50</button>
-              <button type="button" onclick="openBalanceModal()" class="py-2.5 px-2 rounded-2xl header-surface hover:opacity-95 text-white text-xs font-bold cursor-pointer">Depositar</button>
+            <div class="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" onclick="adjustBalance(-50)" class="py-2.5 px-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-bold cursor-pointer">-50</button>
+              <button type="button" onclick="openBalanceModal()" class="py-2.5 px-3 rounded-2xl header-surface hover:opacity-95 text-white text-xs font-bold cursor-pointer">Depositar</button>
             </div>
           </div>
 
@@ -224,6 +247,18 @@
             <div id="heroMetasPreview" class="mt-4 space-y-2 text-xs"></div>
           </div>
         </div>
+      </div>
+
+      <!-- Projeção de gasto diário seguro -->
+      <div class="rounded-3xl surface-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">Projeção diária segura</div>
+          <div id="dailySafeLimit" class="text-xl font-black tabular-nums mt-0.5">R$ 0,00 / dia</div>
+          <p id="dailySafeHint" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Calculado com base nos dias restantes do mês</p>
+        </div>
+        <button type="button" onclick="toggleCompassa(true)" class="px-3.5 py-2 rounded-xl bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-xs font-bold shrink-0 cursor-pointer">
+          Perguntar à IA
+        </button>
       </div>
 
       <!-- Métricas de Resumo -->
@@ -270,23 +305,57 @@
 
     <!-- ABA: DÍVIDAS -->
     <section id="tab-dividas" class="tab-panel hidden space-y-4 animate-fade-up">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="rounded-2xl surface-card p-3.5">
+          <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">Quem me deve (pendente)</div>
+          <div id="debtPendingReceber" class="text-base font-extrabold mt-0.5 tabular-nums">R$ 0,00</div>
+        </div>
+        <div class="rounded-2xl surface-card p-3.5">
+          <div class="text-[11px] font-semibold text-rose-700 dark:text-rose-400">Eu devo (pendente)</div>
+          <div id="debtPendingPagar" class="text-base font-extrabold mt-0.5 tabular-nums">R$ 0,00</div>
+        </div>
+      </div>
+
       <form onsubmit="addDebt(event)" class="rounded-3xl surface-card p-4 space-y-3">
         <h3 class="text-sm font-extrabold">Nova dívida / cobrança</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input id="debtPerson" type="text" required placeholder="Pessoa ou loja" class="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-2 text-xs outline-none" />
           <input id="debtAmount" type="number" step="0.01" min="0.01" required placeholder="Valor (R$)" class="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-2 text-xs outline-none" />
           <select id="debtType" class="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-2 text-xs outline-none">
-            <option value="receber">Me devem</option>
+            <option value="receber">Quem me deve</option>
             <option value="pagar">Eu devo</option>
           </select>
+          <input id="debtDueDate" type="date" class="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-2 text-xs outline-none" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl header-surface text-white text-xs font-bold cursor-pointer">Adicionar registro</button>
       </form>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-debt-filter="all" onclick="setDebtFilter('all')" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1e2f73] text-white cursor-pointer">Todas</button>
+        <button type="button" data-debt-filter="receber" onclick="setDebtFilter('receber')" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold surface-card cursor-pointer">Quem me deve</button>
+        <button type="button" data-debt-filter="pagar" onclick="setDebtFilter('pagar')" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold surface-card cursor-pointer">Eu devo</button>
+        <button type="button" data-debt-filter="pending" onclick="setDebtFilter('pending')" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold surface-card cursor-pointer">Pendentes</button>
+        <button type="button" data-debt-filter="settled" onclick="setDebtFilter('settled')" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold surface-card cursor-pointer">Quitadas</button>
+      </div>
+
       <div id="debtsList" class="space-y-2.5"></div>
     </section>
 
     <!-- ABA: GASTOS -->
     <section id="tab-gastos" class="tab-panel hidden space-y-4 animate-fade-up">
+      <div class="rounded-3xl surface-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-extrabold">Orçamento mensal</span>
+          <div class="flex items-center gap-2">
+            <span id="budgetUsageText" class="font-bold tabular-nums text-slate-600 dark:text-slate-300">R$ 0,00 / R$ 2.500,00</span>
+            <button type="button" onclick="openBudgetModal()" class="px-2.5 py-1 rounded-lg bg-slate-900/5 dark:bg-white/10 font-bold cursor-pointer">Limite</button>
+          </div>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+          <div id="budgetBarFill" class="h-full rounded-full bg-indigo-600 transition-all duration-300" style="width:0%"></div>
+        </div>
+      </div>
+
       <form onsubmit="addExpense(event)" class="rounded-3xl surface-card p-4 space-y-3">
         <h3 class="text-sm font-extrabold">Registrar gasto</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -302,6 +371,19 @@
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl header-surface text-white text-xs font-bold cursor-pointer">Salvar gasto</button>
       </form>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input id="expenseSearch" type="search" oninput="renderAll()" placeholder="Buscar gasto..." class="rounded-xl border border-slate-200 dark:border-white/10 surface-card px-3 py-2 text-xs outline-none" />
+        <select id="expenseCategoryFilter" onchange="renderAll()" class="rounded-xl border border-slate-200 dark:border-white/10 surface-card px-3 py-2 text-xs outline-none">
+          <option value="all">Todas as categorias</option>
+          <option value="Alimentação">Alimentação</option>
+          <option value="Transporte">Transporte</option>
+          <option value="Lazer">Lazer</option>
+          <option value="Moradia">Moradia</option>
+          <option value="Outros">Outros</option>
+        </select>
+      </div>
+
       <div id="expensesList" class="space-y-2.5"></div>
     </section>
 
@@ -365,11 +447,23 @@
         </div>
         <div id="chartBarsContainer" class="chart-stage"></div>
       </div>
-    </section>
 
-    <!-- ABA: ALERTAS -->
-    <section id="tab-alertas" class="tab-panel hidden space-y-3 animate-fade-up">
-      <div id="alertsList" class="space-y-2.5"></div>
+      <!-- Tabela numérica detalhada -->
+      <div class="rounded-3xl surface-card p-4 sm:p-5">
+        <h3 class="text-sm font-extrabold mb-3">Detalhamento Numérico</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
+                <th class="py-2 pr-3 font-semibold">Indicador</th>
+                <th class="py-2 px-3 font-semibold">Valor</th>
+                <th class="py-2 pl-3 font-semibold text-right">Participação</th>
+              </tr>
+            </thead>
+            <tbody id="chartBreakdownTable" class="divide-y divide-slate-200/70 dark:divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- ABA: DADOS -->
@@ -387,9 +481,10 @@
         <h3 class="text-sm font-extrabold">Backup JSON</h3>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="exportData()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">Exportar</button>
+          <button type="button" onclick="importData()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer">Importar</button>
           <button type="button" onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer">Restaurar exemplo</button>
         </div>
-        <textarea id="backupJsonArea" rows="5" class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 p-3 text-[11px] font-mono outline-none"></textarea>
+        <textarea id="backupJsonArea" rows="6" placeholder="Cole um JSON válido aqui para importar ou clique em Exportar..." class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 p-3 text-[11px] font-mono outline-none"></textarea>
       </div>
     </section>
   </div>
@@ -433,6 +528,59 @@
     </div>
   </div>
 
+  <!-- Modal Orçamento Mensal -->
+  <div id="budgetModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 p-4">
+    <div class="w-full max-w-sm rounded-3xl surface-card p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Limite Mensal de Gastos</h3>
+        <button type="button" onclick="closeBudgetModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveBudgetModal(event)" class="space-y-2.5">
+        <input id="budgetInput" type="number" step="0.01" min="50" required class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-2.5 text-sm font-bold outline-none" />
+        <button type="submit" class="w-full py-2.5 rounded-xl header-surface text-white text-xs font-bold cursor-pointer">Salvar limite</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Meta (Editar / Depositar / Sacar) -->
+  <div id="goalModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 p-4">
+    <div class="w-full max-w-sm rounded-3xl surface-card p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="goalModalTitle" class="text-sm font-extrabold">Gerenciar Meta</h3>
+        <button type="button" onclick="closeGoalModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveGoalModal(event)" class="space-y-2.5">
+        <input id="goalModalId" type="hidden" />
+        <input id="goalModalMode" type="hidden" />
+        <div id="goalEditFields" class="space-y-2 hidden">
+          <input id="goalEditName" type="text" placeholder="Nome da meta" class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-2 text-xs outline-none" />
+          <input id="goalEditTarget" type="number" step="0.01" min="1" placeholder="Objetivo (R$)" class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-2 text-xs outline-none" />
+        </div>
+        <div id="goalTxFields" class="space-y-2 hidden">
+          <p id="goalTxHint" class="text-xs text-slate-500 dark:text-slate-400"></p>
+          <input id="goalTxAmount" type="number" step="0.01" min="0.01" placeholder="Valor (R$)" class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-2.5 text-sm font-bold outline-none" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl header-surface text-white text-xs font-bold cursor-pointer">Confirmar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pagamento Parcial de Dívida -->
+  <div id="debtPaymentModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 p-4">
+    <div class="w-full max-w-sm rounded-3xl surface-card p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Pagamento Parcial</h3>
+        <button type="button" onclick="closeDebtPaymentModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="submitDebtPayment(event)" class="space-y-2.5">
+        <input id="debtPayId" type="hidden" />
+        <p id="debtPayHint" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        <input id="debtPayAmount" type="number" step="0.01" min="0.01" required placeholder="Valor do pagamento (R$)" class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-3 py-2.5 text-sm font-bold outline-none" />
+        <button type="submit" class="w-full py-2.5 rounded-xl header-surface text-white text-xs font-bold cursor-pointer">Registrar pagamento</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal Compassa AI -->
   <div id="compassaModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/60 p-3 sm:p-4">
     <div class="w-full max-w-md rounded-3xl surface-card shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
@@ -446,6 +594,7 @@
       <div class="px-3 pt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar">
         <button type="button" onclick="sendCompassaQuick('quanto posso gastar por dia?')" class="px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-white/10 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Por dia</button>
         <button type="button" onclick="sendCompassaQuick('Ana me deve 80')" class="px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-white/10 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Me deve 80</button>
+        <button type="button" onclick="sendCompassaQuick('gastei 35 no almoço')" class="px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-white/10 text-[11px] font-semibold whitespace-nowrap cursor-pointer">Gasto 35</button>
         <button type="button" onclick="sendCompassaQuick('guardei 100 na meta reserva')" class="px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-white/10 text-[11px] font-semibold whitespace-nowrap cursor-pointer">+100 Meta</button>
       </div>
       <div id="compassaMessages" class="p-4 space-y-2.5 overflow-y-auto flex-1 text-xs"></div>
@@ -460,7 +609,7 @@
   <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-950 text-white text-xs font-bold shadow-xl border border-white/10"></div>
 
   <script>
-    const STORAGE_KEY = 'meu_bolso_pwa_v2';
+    const STORAGE_KEY = 'meu_bolso_pwa_v3';
 
     const DEFAULT_STATE = {
       userName: 'Lins',
@@ -469,9 +618,10 @@
       viewMode: 'mobile',
       privacyMode: false,
       balance: 1450.50,
+      monthlyBudget: 2500,
       debts: [
-        { id: 1, person: 'Carlos', amount: 120, type: 'receber', date: 'Hoje' },
-        { id: 2, person: 'Internet Fibra', amount: 99.90, type: 'pagar', date: 'Ontem' }
+        { id: 1, person: 'Carlos', amount: 120, type: 'receber', dueDate: '2026-12-28', settled: false, date: 'Hoje' },
+        { id: 2, person: 'Internet Fibra', amount: 99.90, type: 'pagar', dueDate: '2026-12-26', settled: false, date: 'Ontem' }
       ],
       expenses: [
         { id: 1, title: 'Mercado semanal', amount: 185.40, category: 'Alimentação', date: 'Hoje' },
@@ -487,7 +637,6 @@
       ]
     };
 
-    // Gradientes escuros e ricos para os cards de metas (índigo/marinho, esmeralda/floresta, ameixa/violeta, ardósia/teal)
     const GOAL_GRADIENTS = [
       'from-[#1e1b4b] via-[#172554] to-[#0f172a] text-white',
       'from-[#064e3b] via-[#065f46] to-[#042f2e] text-white',
@@ -497,12 +646,20 @@
 
     let state = loadState();
     let activeTab = 'resumo';
+    let debtFilter = 'all';
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          debts: Array.isArray(parsed.debts) ? parsed.debts : structuredClone(DEFAULT_STATE.debts),
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : structuredClone(DEFAULT_STATE.expenses),
+          goals: Array.isArray(parsed.goals) ? parsed.goals : structuredClone(DEFAULT_STATE.goals)
+        };
       } catch (err) {
         console.error('Erro ao carregar estado:', err);
         return structuredClone(DEFAULT_STATE);
@@ -523,7 +680,7 @@
       box.textContent = msg;
       box.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => box.classList.add('hidden'), 2400);
+      showToast._t = setTimeout(() => box.classList.add('hidden'), 2500);
     }
 
     function formatBRL(val) {
@@ -684,25 +841,109 @@
       showToast('Saldo atualizado');
     }
 
+    function openBudgetModal() {
+      document.getElementById('budgetInput').value = Number(state.monthlyBudget) || 2500;
+      const m = document.getElementById('budgetModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeBudgetModal() {
+      const m = document.getElementById('budgetModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveBudgetModal(e) {
+      e.preventDefault();
+      const val = Number(document.getElementById('budgetInput').value);
+      if (!val || val < 50) return;
+      state.monthlyBudget = val;
+      saveState();
+      closeBudgetModal();
+      renderAll();
+      showToast('Limite mensal atualizado');
+    }
+
+    /* DÍVIDAS */
+    function setDebtFilter(filter) {
+      debtFilter = filter;
+      document.querySelectorAll('.debt-filter-btn').forEach(btn => {
+        const active = btn.dataset.debtFilter === filter;
+        btn.className = active
+          ? 'debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1e2f73] text-white cursor-pointer'
+          : 'debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold surface-card cursor-pointer';
+      });
+      renderAll();
+    }
+
     function addDebt(e) {
       e.preventDefault();
       const person = document.getElementById('debtPerson').value.trim();
       const amount = Number(document.getElementById('debtAmount').value);
       const type = document.getElementById('debtType').value;
+      const dueDate = document.getElementById('debtDueDate').value || '';
       if (!person || !amount) return;
-      state.debts.unshift({ id: Date.now(), person, amount, type, date: 'Hoje' });
+      state.debts.unshift({ id: Date.now(), person, amount, type, dueDate, settled: false, date: 'Hoje' });
       e.target.reset();
       saveState();
       renderAll();
       showToast('Registro adicionado');
     }
 
+    function settleDebt(id) {
+      const d = state.debts.find(item => item.id === id);
+      if (!d || d.settled) return;
+      d.settled = true;
+      if (d.type === 'receber') state.balance += Number(d.amount) || 0;
+      else state.balance -= Number(d.amount) || 0;
+      saveState();
+      renderAll();
+      showToast(`${d.person} quitado e saldo sincronizado`);
+    }
+
+    function openDebtPaymentModal(id) {
+      const d = state.debts.find(item => item.id === id);
+      if (!d || d.settled) return;
+      document.getElementById('debtPayId').value = id;
+      document.getElementById('debtPayHint').textContent = `${d.person} • Restante: ${formatBRL(d.amount)}`;
+      document.getElementById('debtPayAmount').value = '';
+      const m = document.getElementById('debtPaymentModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeDebtPaymentModal() {
+      const m = document.getElementById('debtPaymentModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function submitDebtPayment(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('debtPayId').value);
+      const amt = Number(document.getElementById('debtPayAmount').value);
+      const d = state.debts.find(item => item.id === id);
+      if (!d || !amt || amt <= 0) return;
+      const applied = Math.min(amt, Number(d.amount) || 0);
+      d.amount = Math.max(0, (Number(d.amount) || 0) - applied);
+      if (d.amount === 0) d.settled = true;
+      if (d.type === 'receber') state.balance += applied;
+      else state.balance -= applied;
+      saveState();
+      closeDebtPaymentModal();
+      renderAll();
+      showToast(`Pagamento de ${formatBRL(applied)} registrado`);
+    }
+
     function removeDebt(id) {
       state.debts = state.debts.filter(d => d.id !== id);
       saveState();
       renderAll();
+      showToast('Registro removido');
     }
 
+    /* GASTOS */
     function addExpense(e) {
       e.preventDefault();
       const title = document.getElementById('expenseTitle').value.trim();
@@ -718,11 +959,15 @@
     }
 
     function removeExpense(id) {
+      const target = state.expenses.find(ex => ex.id === id);
+      if (target) state.balance = (Number(state.balance) || 0) + (Number(target.amount) || 0);
       state.expenses = state.expenses.filter(ex => ex.id !== id);
       saveState();
       renderAll();
+      showToast('Gasto removido e saldo estornado');
     }
 
+    /* METAS */
     function addGoal(e) {
       e.preventDefault();
       const name = document.getElementById('goalName').value.trim();
@@ -738,13 +983,112 @@
     function boostGoal(id, delta) {
       const g = state.goals.find(item => item.id === id);
       if (!g) return;
-      g.saved = (Number(g.saved) || 0) + delta;
+      const currentSaved = Number(g.saved) || 0;
+      if (delta > 0 && state.balance < delta) {
+        showToast('Saldo insuficiente para aportar');
+        return;
+      }
+      if (delta < 0 && currentSaved < Math.abs(delta)) {
+        showToast('Valor guardado insuficiente para sacar');
+        return;
+      }
+      g.saved = currentSaved + delta;
       state.balance = (Number(state.balance) || 0) - delta;
       saveState();
       renderAll();
-      showToast(`+${formatBRL(delta)} em ${g.name}`);
+      showToast(`${delta >= 0 ? '+' : ''}${formatBRL(delta)} em ${g.name}`);
     }
 
+    function openGoalModal(id, mode) {
+      const g = state.goals.find(item => item.id === id);
+      if (!g) return;
+      document.getElementById('goalModalId').value = id;
+      document.getElementById('goalModalMode').value = mode;
+      const editFields = document.getElementById('goalEditFields');
+      const txFields = document.getElementById('goalTxFields');
+      const titleEl = document.getElementById('goalModalTitle');
+
+      if (mode === 'edit') {
+        titleEl.textContent = 'Editar Meta';
+        editFields.classList.remove('hidden');
+        txFields.classList.add('hidden');
+        document.getElementById('goalEditName').value = g.name;
+        document.getElementById('goalEditTarget').value = g.target;
+      } else {
+        const isDeposit = mode === 'deposit';
+        titleEl.textContent = isDeposit ? 'Depositar na Meta' : 'Sacar da Meta';
+        editFields.classList.add('hidden');
+        txFields.classList.remove('hidden');
+        document.getElementById('goalTxHint').textContent = isDeposit
+          ? `Saldo disponível: ${formatBRL(state.balance)}`
+          : `Guardado em "${g.name}": ${formatBRL(g.saved)}`;
+        document.getElementById('goalTxAmount').value = '';
+      }
+
+      const m = document.getElementById('goalModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeGoalModal() {
+      const m = document.getElementById('goalModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveGoalModal(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('goalModalId').value);
+      const mode = document.getElementById('goalModalMode').value;
+      const g = state.goals.find(item => item.id === id);
+      if (!g) return;
+
+      if (mode === 'edit') {
+        const name = document.getElementById('goalEditName').value.trim();
+        const target = Number(document.getElementById('goalEditTarget').value);
+        if (!name || !target || target < 1) return;
+        g.name = name;
+        g.target = target;
+        showToast('Meta atualizada');
+      } else {
+        const amt = Number(document.getElementById('goalTxAmount').value);
+        if (!amt || amt <= 0) return;
+        if (mode === 'deposit') {
+          if (state.balance < amt) {
+            showToast('Saldo insuficiente para depositar');
+            return;
+          }
+          g.saved = (Number(g.saved) || 0) + amt;
+          state.balance -= amt;
+          showToast(`+${formatBRL(amt)} depositado em ${g.name}`);
+        } else {
+          if ((Number(g.saved) || 0) < amt) {
+            showToast('Valor maior que o saldo da meta');
+            return;
+          }
+          g.saved = (Number(g.saved) || 0) - amt;
+          state.balance += amt;
+          showToast(`${formatBRL(amt)} resgatado para o saldo`);
+        }
+      }
+
+      saveState();
+      closeGoalModal();
+      renderAll();
+    }
+
+    function deleteGoal(id) {
+      const g = state.goals.find(item => item.id === id);
+      if (!g) return;
+      const refund = Number(g.saved) || 0;
+      state.balance = (Number(state.balance) || 0) + refund;
+      state.goals = state.goals.filter(item => item.id !== id);
+      saveState();
+      renderAll();
+      showToast(refund > 0 ? `Meta removida e ${formatBRL(refund)} devolvidos ao saldo` : 'Meta removida');
+    }
+
+    /* PIX & PERFIL */
     function togglePixModal(open) {
       const m = document.getElementById('pixModal');
       if (!m) return;
@@ -770,7 +1114,13 @@
       const name = document.getElementById('profileNameInput').value.trim();
       const pin = document.getElementById('profilePinInput').value.trim();
       if (name) state.userName = name;
-      if (pin && /^\d{4}$/.test(pin)) state.pin = pin;
+      if (pin) {
+        if (!/^\d{4}$/.test(pin)) {
+          showToast('O PIN deve ter exatamente 4 dígitos');
+          return;
+        }
+        state.pin = pin;
+      }
       saveState();
       renderAll();
       showToast('Configurações salvas');
@@ -782,7 +1132,33 @@
       area.value = json;
       area.select();
       try { document.execCommand('copy'); } catch (_) {}
-      showToast('JSON copiado');
+      showToast('JSON exportado e copiado');
+    }
+
+    function importData() {
+      const raw = document.getElementById('backupJsonArea').value.trim();
+      if (!raw) {
+        showToast('Cole um JSON antes de importar');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        state = {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          debts: Array.isArray(parsed.debts) ? parsed.debts : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          goals: Array.isArray(parsed.goals) ? parsed.goals : []
+        };
+        saveState();
+        applyTheme();
+        applyViewMode();
+        renderAll();
+        showToast('Backup importado com sucesso');
+      } catch (err) {
+        console.error('JSON inválido:', err);
+        showToast('JSON inválido. Verifique a sintaxe');
+      }
     }
 
     function resetDemoData() {
@@ -794,6 +1170,7 @@
       showToast('Dados de exemplo restaurados');
     }
 
+    /* COMPASSA AI */
     function toggleCompassa(open) {
       const modal = document.getElementById('compassaModal');
       if (!modal) return;
@@ -801,7 +1178,7 @@
       modal.classList.toggle('flex', open);
       const box = document.getElementById('compassaMessages');
       if (open && box && !box.children.length) {
-        addCompassaMsg('Oi! Posso calcular seu limite diário, registrar dívidas ("Ana me deve 80") ou guardar em metas.', false);
+        addCompassaMsg('Oi! Posso calcular seu limite diário, registrar dívidas ("Ana me deve 80"), gastos ou guardar em metas.', false);
       }
     }
 
@@ -847,14 +1224,14 @@
 
       if (lower.includes('me deve') && value > 0) {
         const person = text.split(/me deve/i)[0].trim() || 'Contato';
-        state.debts.unshift({ id: Date.now(), person, amount: value, type: 'receber', date: 'Hoje' });
+        state.debts.unshift({ id: Date.now(), person, amount: value, type: 'receber', dueDate: '', settled: false, date: 'Hoje' });
         saveState();
         renderAll();
         addCompassaMsg(`Registrei que ${person} te deve ${formatBRL(value)}.`, false);
         return;
       }
 
-      if ((lower.includes('devo') || lower.includes('gastei')) && value > 0) {
+      if ((lower.includes('devo') || lower.includes('gastei') || lower.includes('gasto')) && value > 0) {
         state.expenses.unshift({ id: Date.now(), title: text, amount: value, category: 'Outros', date: 'Hoje' });
         state.balance -= value;
         saveState();
@@ -876,6 +1253,7 @@
       addCompassaMsg(`Seu saldo atual é ${formatBRL(state.balance)}. Tente: "quanto posso gastar por dia?" ou "Ana me deve 80".`, false);
     }
 
+    /* CARROSSEL INICIAL */
     function renderHomeGoalsCarousel() {
       const el = document.getElementById('homeGoalsCarousel');
       if (!el) return;
@@ -910,6 +1288,7 @@
       }).join('');
     }
 
+    /* GRÁFICOS SVG */
     function buildSmoothPath(points) {
       if (!points.length) return '';
       if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
@@ -957,8 +1336,8 @@
       const snakeEl = document.getElementById('chartSnakeContainer');
       const areaEl = document.getElementById('chartAreaContainer');
       const barsEl = document.getElementById('chartBarsContainer');
+      const tableEl = document.getElementById('chartBreakdownTable');
 
-      // 1. Rosca (Donut)
       if (donutEl) {
         const cats = [
           { name: 'Alimentação', color: '#4f46e5' },
@@ -1023,35 +1402,27 @@
         bindChartTooltips(donutEl);
       }
 
-      // 2. Cobrinha
       if (snakeEl) {
         const recent = state.expenses.slice(0, 7).reverse();
         const series = recent.length >= 2
           ? recent.map(e => ({ label: e.title || e.category, val: Number(e.amount) || 0 }))
           : [
-              { label: 'Seg', val: 28 },
-              { label: 'Ter', val: 64 },
-              { label: 'Qua', val: 38 },
-              { label: 'Qui', val: 82 },
-              { label: 'Sex', val: 52 },
-              { label: 'Sáb', val: 71 }
+              { label: 'Seg', val: 28 }, { label: 'Ter', val: 64 }, { label: 'Qua', val: 38 },
+              { label: 'Qui', val: 82 }, { label: 'Sex', val: 52 }, { label: 'Sáb', val: 71 }
             ];
         const maxV = Math.max(...series.map(s => s.val), 1);
         const w = 360, h = 138, padX = 24, padTop = 18, padBot = 28;
         const plotW = w - padX * 2, plotH = h - padTop - padBot;
-
         const pts = series.map((item, i) => ({
           x: padX + (i * (plotW / Math.max(series.length - 1, 1))),
           y: padTop + plotH - ((item.val / maxV) * plotH),
           item
         }));
-
         const d = buildSmoothPath(pts);
         const guides = [0.25, 0.5, 0.75, 1].map(ratio => {
           const y = (padTop + plotH - ratio * plotH).toFixed(1);
           return `<line x1="${padX}" y1="${y}" x2="${w - padX}" y2="${y}" stroke="currentColor" class="text-slate-300/70 dark:text-white/10" stroke-width="1" stroke-dasharray="3 4"></line>`;
         }).join('');
-
         const nodes = pts.map(p => {
           const tipHtml = `<strong>${p.item.label}</strong><br/>${formatBRL(p.item.val)}`;
           return `
@@ -1061,7 +1432,6 @@
               <text x="${p.x.toFixed(1)}" y="${h - 7}" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[9px] font-semibold">${p.item.label.slice(0, 6)}</text>
             </g>`;
         }).join('');
-
         snakeEl.innerHTML = `
           <div class="chart-tooltip"></div>
           <svg viewBox="0 0 ${w} ${h}" class="w-full h-36 overflow-visible">
@@ -1082,7 +1452,6 @@
         bindChartTooltips(snakeEl);
       }
 
-      // 3. Área
       if (areaEl) {
         const ordered = state.expenses.slice(0, 8).reverse();
         let acc = 0;
@@ -1092,30 +1461,24 @@
               return { label: `#${i + 1}`, title: e.title || e.category, val: acc };
             })
           : [
-              { label: '1', title: 'Início', val: 20 },
-              { label: '2', title: 'Mercado', val: 65 },
-              { label: '3', title: 'Transporte', val: 110 },
-              { label: '4', title: 'Lazer', val: 165 }
+              { label: '1', title: 'Início', val: 20 }, { label: '2', title: 'Mercado', val: 65 },
+              { label: '3', title: 'Transporte', val: 110 }, { label: '4', title: 'Lazer', val: 165 }
             ];
         const maxV = Math.max(...pointsData.map(p => p.val), 1);
         const w = 360, h = 138, padX = 22, padTop = 18, padBot = 28;
         const plotW = w - padX * 2, plotH = h - padTop - padBot;
-
         const pts = pointsData.map((item, i) => ({
           x: padX + (i * (plotW / Math.max(pointsData.length - 1, 1))),
           y: padTop + plotH - ((item.val / maxV) * plotH),
           item
         }));
-
         const linePath = buildSmoothPath(pts);
         const baseY = padTop + plotH;
         const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)},${baseY} L ${pts[0].x.toFixed(1)},${baseY} Z`;
-
         const gridLines = [0, 0.5, 1].map(ratio => {
           const y = (baseY - ratio * plotH).toFixed(1);
           return `<line x1="${padX}" y1="${y}" x2="${w - padX}" y2="${y}" stroke="currentColor" class="text-slate-300/70 dark:text-white/10" stroke-width="1" stroke-dasharray="2 4"></line>`;
         }).join('');
-
         const markers = pts.map(p => {
           const tipHtml = `<strong>Acumulado: ${p.item.title}</strong><br/>${formatBRL(p.item.val)}`;
           return `
@@ -1125,7 +1488,6 @@
               <text x="${p.x.toFixed(1)}" y="${h - 7}" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[9px] font-semibold">${p.item.label}</text>
             </g>`;
         }).join('');
-
         areaEl.innerHTML = `
           <div class="chart-tooltip"></div>
           <svg viewBox="0 0 ${w} ${h}" class="w-full h-36 overflow-visible">
@@ -1148,7 +1510,6 @@
         bindChartTooltips(areaEl);
       }
 
-      // 4. Comparativo
       if (barsEl) {
         const items = [
           { label: 'A receber', val: receber, from: '#059669', to: '#064e3b' },
@@ -1161,12 +1522,10 @@
         const plotH = h - padTop - padBot;
         const colW = w / items.length;
         const barW = Math.min(58, colW * 0.54);
-
         const grid = [0.25, 0.5, 0.75, 1].map(r => {
           const y = (padTop + plotH - r * plotH).toFixed(1);
           return `<line x1="12" y1="${y}" x2="${w - 12}" y2="${y}" stroke="currentColor" class="text-slate-300/70 dark:text-white/10" stroke-width="1" stroke-dasharray="3 4"></line>`;
         }).join('');
-
         const cols = items.map((item, idx) => {
           const barH = Math.max(8, (item.val / maxVal) * plotH);
           const x = idx * colW + (colW - barW) / 2;
@@ -1187,7 +1546,6 @@
               <text x="${(x + barW / 2).toFixed(1)}" y="${h - 8}" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px] font-semibold">${item.label}</text>
             </g>`;
         }).join('');
-
         barsEl.innerHTML = `
           <div class="chart-tooltip"></div>
           <svg viewBox="0 0 ${w} ${h}" class="w-full h-40 overflow-visible">
@@ -1196,11 +1554,31 @@
           </svg>`;
         bindChartTooltips(barsEl);
       }
+
+      if (tableEl) {
+        const rows = [
+          { label: 'Saldo disponível', val: Math.max(0, Number(state.balance) || 0) },
+          { label: 'Quem me deve (pendente)', val: receber },
+          { label: 'Eu devo (pendente)', val: pagar },
+          { label: 'Gastos no mês', val: gastos },
+          { label: 'Guardado em metas', val: metas }
+        ];
+        const sumAll = Math.max(1, rows.reduce((s, r) => s + r.val, 0));
+        tableEl.innerHTML = rows.map(r => {
+          const pct = Math.round((r.val / sumAll) * 100);
+          return `
+            <tr>
+              <td class="py-2 pr-3 font-semibold">${r.label}</td>
+              <td class="py-2 px-3 font-bold tabular-nums">${formatBRL(r.val)}</td>
+              <td class="py-2 pl-3 text-right text-slate-500 dark:text-slate-400 tabular-nums">${pct}%</td>
+            </tr>`;
+        }).join('');
+      }
     }
 
     function renderAll() {
-      const receber = state.debts.filter(d => d.type === 'receber').reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const pagar = state.debts.filter(d => d.type === 'pagar').reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const receber = state.debts.filter(d => d.type === 'receber' && !d.settled).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const pagar = state.debts.filter(d => d.type === 'pagar' && !d.settled).reduce((s, d) => s + (Number(d.amount) || 0), 0);
       const gastos = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const metas = state.goals.reduce((s, g) => s + (Number(g.saved) || 0), 0);
 
@@ -1210,10 +1588,28 @@
       document.getElementById('heroBalanceDisplay').innerHTML = formatHeroBRL(state.balance);
       document.getElementById('heroMetasTotal').innerHTML = formatHeroBRL(metas);
 
+      const now = new Date();
+      const daysLeft = Math.max(1, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1);
+      const dailySafe = Math.max(0, Number(state.balance) || 0) / daysLeft;
+      document.getElementById('dailySafeLimit').textContent = `${formatBRL(dailySafe)} / dia`;
+      document.getElementById('dailySafeHint').textContent = `${daysLeft} dia(s) restante(s) no mês`;
+
       document.getElementById('sumReceber').textContent = formatBRL(receber);
       document.getElementById('sumPagar').textContent = formatBRL(pagar);
       document.getElementById('sumGastos').textContent = formatBRL(gastos);
       document.getElementById('sumMetas').textContent = formatBRL(metas);
+
+      document.getElementById('debtPendingReceber').textContent = formatBRL(receber);
+      document.getElementById('debtPendingPagar').textContent = formatBRL(pagar);
+
+      const budget = Math.max(1, Number(state.monthlyBudget) || 2500);
+      const budgetPct = Math.min(100, Math.round((gastos / budget) * 100));
+      document.getElementById('budgetUsageText').textContent = `${formatBRL(gastos)} / ${formatBRL(budget)}`;
+      const budgetFill = document.getElementById('budgetBarFill');
+      if (budgetFill) {
+        budgetFill.style.width = `${budgetPct}%`;
+        budgetFill.className = `h-full rounded-full transition-all duration-300 ${budgetPct >= 90 ? 'bg-rose-600' : budgetPct >= 70 ? 'bg-amber-500' : 'bg-indigo-600'}`;
+      }
 
       const preview = document.getElementById('heroMetasPreview');
       preview.innerHTML = state.goals.length
@@ -1239,58 +1635,98 @@
             </div>`).join('')
         : '<div class="text-slate-400">Sem atividades recentes.</div>';
 
-      document.getElementById('debtsList').innerHTML = state.debts.map(d => `
-        <div class="flex items-center justify-between gap-2 rounded-2xl surface-card p-3.5 text-xs">
-          <div class="min-w-0">
-            <div class="font-bold truncate">${d.person}</div>
-            <div class="text-slate-500 dark:text-slate-400">${d.type === 'receber' ? 'Me deve' : 'Eu devo'} • ${d.date}</div>
-          </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <span class="font-extrabold tabular-nums ${d.type === 'receber' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${formatBRL(d.amount)}</span>
-            <button type="button" onclick="removeDebt(${d.id})" class="text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
-          </div>
-        </div>`).join('');
+      const filteredDebts = state.debts.filter(d => {
+        if (debtFilter === 'receber') return d.type === 'receber';
+        if (debtFilter === 'pagar') return d.type === 'pagar';
+        if (debtFilter === 'pending') return !d.settled;
+        if (debtFilter === 'settled') return !!d.settled;
+        return true;
+      });
 
-      document.getElementById('expensesList').innerHTML = state.expenses.map(ex => `
-        <div class="flex items-center justify-between gap-2 rounded-2xl surface-card p-3.5 text-xs">
-          <div class="min-w-0">
-            <div class="font-bold truncate">${ex.title}</div>
-            <div class="text-slate-500 dark:text-slate-400">${ex.category} • ${ex.date}</div>
-          </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <span class="font-extrabold tabular-nums text-rose-700 dark:text-rose-400">-${formatBRL(ex.amount)}</span>
-            <button type="button" onclick="removeExpense(${ex.id})" class="text-slate-400 hover:text-rose-500 cursor-pointer">✕</button>
-          </div>
-        </div>`).join('');
+      document.getElementById('debtsList').innerHTML = filteredDebts.length
+        ? filteredDebts.map(d => {
+            const dueBadge = d.dueDate
+              ? `<span class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-white/10 text-[10px] font-semibold">Vence ${d.dueDate}</span>`
+              : '';
+            const statusBadge = d.settled
+              ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Quitada</span>`
+              : `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">Pendente</span>`;
+            return `
+              <div class="rounded-2xl surface-card p-3.5 text-xs space-y-2.5 ${d.settled ? 'opacity-70' : ''}">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-extrabold truncate">${d.person}</div>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1 text-slate-500 dark:text-slate-400">
+                      <span>${d.type === 'receber' ? 'Quem me deve' : 'Eu devo'}</span>
+                      ${statusBadge}
+                      ${dueBadge}
+                    </div>
+                  </div>
+                  <div class="font-extrabold tabular-nums shrink-0 ${d.type === 'receber' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${formatBRL(d.amount)}</div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${!d.settled ? `
+                    <button type="button" onclick="openDebtPaymentModal(${d.id})" class="px-2.5 py-1 rounded-lg bg-slate-900/5 dark:bg-white/10 font-bold cursor-pointer">Parcial</button>
+                    <button type="button" onclick="settleDebt(${d.id})" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold cursor-pointer">Quitar</button>
+                  ` : ''}
+                  <button type="button" onclick="removeDebt(${d.id})" class="px-2.5 py-1 rounded-lg bg-rose-700/15 text-rose-700 dark:text-rose-300 font-bold cursor-pointer">Excluir</button>
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="rounded-2xl surface-card p-4 text-xs text-slate-400 text-center">Nenhum registro neste filtro.</div>';
 
-      document.getElementById('goalsList').innerHTML = state.goals.map((g, idx) => {
-        const pct = Math.min(100, Math.round(((Number(g.saved) || 0) / Math.max(Number(g.target) || 1, 1)) * 100));
-        const grad = GOAL_GRADIENTS[idx % GOAL_GRADIENTS.length];
-        return `
-          <div class="rounded-2xl bg-gradient-to-br ${grad} text-white p-4 space-y-2.5 text-xs border border-white/10 shadow-md">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-sm truncate">${g.name}</span>
-              <span class="font-bold shrink-0">${pct}%</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-black/35 overflow-hidden">
-              <div class="h-full bg-white/90 rounded-full" style="width:${pct}%"></div>
-            </div>
-            <div class="flex items-center justify-between gap-2 tabular-nums">
-              <span class="text-white/85 truncate">${formatBRL(g.saved)} de ${formatBRL(g.target)}</span>
-              <button type="button" onclick="boostGoal(${g.id}, 50)" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold shrink-0 cursor-pointer">+ R$ 50</button>
-            </div>
-          </div>`;
-      }).join('');
+      const q = (document.getElementById('expenseSearch')?.value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('expenseCategoryFilter')?.value || 'all';
+      const filteredExpenses = state.expenses.filter(ex => {
+        const matchCat = catFilter === 'all' || ex.category === catFilter;
+        const matchQ = !q || (ex.title || '').toLowerCase().includes(q) || (ex.category || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
 
-      const alerts = [];
-      if (state.balance < 200) alerts.push('Saldo abaixo de R$ 200,00: evite gastos não essenciais.');
-      if (pagar > 0) alerts.push(`Você possui ${formatBRL(pagar)} em dívidas a pagar.`);
-      if (receber > 0) alerts.push(`Há ${formatBRL(receber)} para receber de contatos.`);
-      if (!alerts.length) alerts.push('Tudo sob controle! Nenhum alerta crítico no momento.');
+      document.getElementById('expensesList').innerHTML = filteredExpenses.length
+        ? filteredExpenses.map(ex => `
+            <div class="flex items-center justify-between gap-2 rounded-2xl surface-card p-3.5 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold truncate">${ex.title}</div>
+                <div class="text-slate-500 dark:text-slate-400">${ex.category} • ${ex.date}</div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="font-extrabold tabular-nums text-rose-700 dark:text-rose-400">-${formatBRL(ex.amount)}</span>
+                <button type="button" onclick="removeExpense(${ex.id})" class="text-slate-400 hover:text-rose-500 cursor-pointer" title="Excluir e estornar">✕</button>
+              </div>
+            </div>`).join('')
+        : '<div class="rounded-2xl surface-card p-4 text-xs text-slate-400 text-center">Nenhum gasto encontrado.</div>';
 
-      document.getElementById('alertsList').innerHTML = alerts.map(msg => `
-        <div class="rounded-2xl surface-card p-4 text-xs font-semibold">${msg}</div>
-      `).join('');
+      document.getElementById('goalsList').innerHTML = state.goals.length
+        ? state.goals.map((g, idx) => {
+            const saved = Number(g.saved) || 0;
+            const target = Math.max(Number(g.target) || 1, 1);
+            const pct = Math.min(100, Math.round((saved / target) * 100));
+            const grad = GOAL_GRADIENTS[idx % GOAL_GRADIENTS.length];
+            return `
+              <div class="rounded-2xl bg-gradient-to-br ${grad} text-white p-4 space-y-3 text-xs border border-white/10 shadow-md">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-sm truncate">${g.name}</span>
+                  <span class="font-bold shrink-0">${pct}%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-black/35 overflow-hidden">
+                  <div class="h-full bg-white/90 rounded-full" style="width:${pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 tabular-nums text-white/85">
+                  <span class="truncate">${formatBRL(saved)} de ${formatBRL(target)}</span>
+                  <span class="shrink-0">Falta ${formatBRL(Math.max(0, target - saved))}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                  <button type="button" onclick="boostGoal(${g.id}, 50)" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-bold cursor-pointer">+50</button>
+                  <button type="button" onclick="boostGoal(${g.id}, -50)" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-50</button>
+                  <button type="button" onclick="openGoalModal(${g.id}, 'deposit')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/45 font-bold cursor-pointer">Depositar</button>
+                  <button type="button" onclick="openGoalModal(${g.id}, 'withdraw')" class="px-2.5 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 font-bold cursor-pointer">Sacar</button>
+                  <button type="button" onclick="openGoalModal(${g.id}, 'edit')" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-bold cursor-pointer">Editar</button>
+                  <button type="button" onclick="deleteGoal(${g.id})" class="px-2.5 py-1.5 rounded-xl bg-rose-600/45 hover:bg-rose-600/65 font-bold cursor-pointer">Excluir</button>
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="rounded-2xl surface-card p-4 text-xs text-slate-400 text-center">Nenhuma meta criada ainda.</div>';
 
       document.getElementById('profileNameInput').value = state.userName || '';
       renderHomeGoalsCarousel();
