@@ -189,6 +189,10 @@
           <button type="button" onclick="toggleTheme()" title="Alternar tema claro/escuro" class="p-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/10 transition cursor-pointer" aria-label="Alternar tema">
             <span id="themeIcon">🌙</span>
           </button>
+          <button type="button" onclick="toggleNotificationsModal(true)" title="Notificações" class="relative p-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/10 transition cursor-pointer" aria-label="Abrir notificações">
+            <span>🔔</span>
+            <span id="notifBadge" class="hidden -top-1 -right-1 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shadow">0</span>
+          </button>
           <button type="button" onclick="downloadHtmlApp()" title="Baixar index.html no Chrome" class="px-2.5 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/25 text-[11px] font-bold transition cursor-pointer">
             ⬇ HTML
           </button>
@@ -609,11 +613,115 @@
     </div>
   </div>
 
+  <!-- Modal Central de Notificações (botão dedicado, sem aba nova) -->
+  <div id="notificationsModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/60 p-3 sm:p-4">
+    <div class="w-full max-w-md rounded-3xl surface-card shadow-2xl overflow-hidden flex flex-col max-h-[84vh]">
+      <div class="px-4 py-3.5 header-surface text-white flex items-center justify-between">
+        <div>
+          <div class="font-bold text-sm">Central de Notificações</div>
+          <div class="text-[11px] text-indigo-200/90">Alertas de vencimentos, orçamento e updates</div>
+        </div>
+        <button type="button" onclick="toggleNotificationsModal(false)" class="p-1.5 rounded-full hover:bg-white/15 cursor-pointer">✕</button>
+      </div>
+      <div class="px-3 pt-3 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex gap-1.5">
+          <button type="button" data-notif-filter="all" onclick="setNotifFilter('all')" class="notif-filter-btn px-2.5 py-1 rounded-full bg-[#1e2f73] text-white text-[11px] font-bold cursor-pointer">Todas</button>
+          <button type="button" data-notif-filter="unread" onclick="setNotifFilter('unread')" class="notif-filter-btn px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-white/10 text-[11px] font-semibold cursor-pointer">Não lidas</button>
+          <button type="button" data-notif-filter="update" onclick="setNotifFilter('update')" class="notif-filter-btn px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-white/10 text-[11px] font-semibold cursor-pointer">Updates</button>
+          <button type="button" data-notif-filter="settings" onclick="setNotifFilter('settings')" class="notif-filter-btn px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-white/10 text-[11px] font-semibold cursor-pointer">Ajustes</button>
+        </div>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="markAllNotificationsRead()" class="px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold cursor-pointer">Ler tudo</button>
+          <button type="button" onclick="clearNotifications()" class="px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold cursor-pointer">Limpar</button>
+        </div>
+      </div>
+      <div id="notifSettingsPanel" class="hidden px-4 pt-3 pb-1 space-y-2.5 text-xs overflow-y-auto flex-1">
+        <div class="rounded-2xl p-3 bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 space-y-2">
+          <label class="flex items-center justify-between gap-2 font-bold cursor-pointer">
+            <span>Quanto eu devo (dívidas a pagar)</span>
+            <input id="prefDebtPagarEnabled" type="checkbox" onchange="saveNotificationPrefs()" class="w-4 h-4 accent-[#1e2f73]" />
+          </label>
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Avisar a partir de (R$)</span>
+            <input id="prefDebtPagarMin" type="number" min="0" step="10" onchange="saveNotificationPrefs()" class="w-28 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 px-2 py-1 text-slate-900 dark:text-white font-bold tabular-nums" />
+          </div>
+        </div>
+
+        <div class="rounded-2xl p-3 bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 space-y-2">
+          <label class="flex items-center justify-between gap-2 font-bold cursor-pointer">
+            <span>Quanto me devem (cobranças pendentes)</span>
+            <input id="prefDebtReceberEnabled" type="checkbox" onchange="saveNotificationPrefs()" class="w-4 h-4 accent-[#1e2f73]" />
+          </label>
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Avisar a partir de (R$)</span>
+            <input id="prefDebtReceberMin" type="number" min="0" step="10" onchange="saveNotificationPrefs()" class="w-28 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 px-2 py-1 text-slate-900 dark:text-white font-bold tabular-nums" />
+          </div>
+        </div>
+
+        <div class="rounded-2xl p-3 bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 space-y-2">
+          <label class="flex items-center justify-between gap-2 font-bold cursor-pointer">
+            <span>Percentual ativo das metas</span>
+            <input id="prefGoalPctEnabled" type="checkbox" onchange="saveNotificationPrefs()" class="w-4 h-4 accent-[#1e2f73]" />
+          </label>
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Limiar (%)</span>
+            <input id="prefGoalPctThreshold" type="number" min="1" max="100" step="5" onchange="saveNotificationPrefs()" class="w-24 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 px-2 py-1 text-slate-900 dark:text-white font-bold tabular-nums" />
+          </div>
+        </div>
+
+        <div class="rounded-2xl p-3 bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 space-y-2">
+          <label class="flex items-center justify-between gap-2 font-bold cursor-pointer">
+            <span>Orçamento mensal</span>
+            <input id="prefBudgetEnabled" type="checkbox" onchange="saveNotificationPrefs()" class="w-4 h-4 accent-[#1e2f73]" />
+          </label>
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Alertar em (%)</span>
+            <input id="prefBudgetThreshold" type="number" min="10" max="100" step="5" onchange="saveNotificationPrefs()" class="w-24 rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 px-2 py-1 text-slate-900 dark:text-white font-bold tabular-nums" />
+          </div>
+        </div>
+
+        <button type="button" onclick="triggerNotificationsCheckNow()" class="w-full py-2 rounded-xl header-surface text-white text-xs font-bold cursor-pointer">Verificar alertas agora</button>
+        <button type="button" onclick="sendTestNotification()" class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">Testar notificação</button>
+      </div>
+      <div id="notificationsList" class="p-4 space-y-2.5 overflow-y-auto flex-1 text-xs"></div>
+      <div class="px-4 py-3 border-t border-slate-200 dark:border-white/10 flex items-center justify-between">
+        <button type="button" onclick="openUpdateModal(true)" class="text-xs font-bold text-[#1e2f73] dark:text-indigo-300 cursor-pointer">Ver notas da versão</button>
+        <button type="button" onclick="toggleNotificationsModal(false)" class="px-3.5 py-1.5 rounded-xl bg-slate-900/10 dark:bg-white/10 text-xs font-bold cursor-pointer">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Automático de Atualização (exibido ao entrar em nova versão) -->
+  <div id="updateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl surface-card p-5 sm:p-6 space-y-4 shadow-2xl animate-fade-up">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-600/15 text-[#1e2f73] dark:text-indigo-300">Nova Atualização</span>
+          <h3 id="updateModalTitle" class="text-base font-extrabold mt-1">Meu Bolso atualizado</h3>
+          <p id="updateModalVersion" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="dismissUpdateModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">✕</button>
+      </div>
+      <ul id="updateModalNotes" class="space-y-2 text-xs text-slate-700 dark:text-slate-200 list-disc pl-4"></ul>
+      <button type="button" onclick="dismissUpdateModal()" class="w-full py-2.5 rounded-xl header-surface text-white text-xs font-bold cursor-pointer">Entendi, continuar</button>
+    </div>
+  </div>
+
   <!-- Toast de feedback -->
   <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-950 text-white text-xs font-bold shadow-xl border border-white/10"></div>
 
   <script>
     const STORAGE_KEY = 'meu_bolso_pwa_v4_zero';
+    const APP_VERSION = '4.6.0';
+    const UPDATE_CHANGELOG = {
+      version: APP_VERSION,
+      title: 'Botão de Notificações e Caixa de Atualização',
+      notes: [
+        'Botão 🔔 dedicado no cabeçalho com badge de não lidas (sem criar aba nova).',
+        'Central de notificações com filtros (Todas, Não lidas, Updates), alertas automáticos e marcar como lida.',
+        'Caixa automática de novidades exibida ao abrir o app sempre que uma nova atualização for publicada.'
+      ]
+    };
 
     const DEFAULT_STATE = {
       userName: 'Lins',
@@ -627,7 +735,19 @@
       debts: [],
       expenses: [],
       goals: [],
-      compassaHistory: []
+      compassaHistory: [],
+      notifications: [],
+      notificationPrefs: {
+        debtPagarEnabled: true,
+        debtPagarMin: 0,
+        debtReceberEnabled: true,
+        debtReceberMin: 0,
+        goalPctEnabled: true,
+        goalPctThreshold: 50,
+        budgetEnabled: true,
+        budgetThreshold: 80
+      },
+      lastSeenVersion: ''
     };
 
     const GOAL_GRADIENTS = [
@@ -640,6 +760,8 @@
     let state = loadState();
     let activeTab = 'resumo';
     let debtFilter = 'all';
+    let notifFilter = 'all';
+    let pendingUpdateModal = false;
 
     function loadState() {
       try {
@@ -649,11 +771,16 @@
         return {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
+          notificationPrefs: {
+            ...structuredClone(DEFAULT_STATE.notificationPrefs),
+            ...(parsed.notificationPrefs || {})
+          },
           receivables: Array.isArray(parsed.receivables) ? parsed.receivables : [],
           debts: Array.isArray(parsed.debts) ? parsed.debts : [],
           expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
           goals: Array.isArray(parsed.goals) ? parsed.goals : [],
-          compassaHistory: Array.isArray(parsed.compassaHistory) ? parsed.compassaHistory : []
+          compassaHistory: Array.isArray(parsed.compassaHistory) ? parsed.compassaHistory : [],
+          notifications: Array.isArray(parsed.notifications) ? parsed.notifications : []
         };
       } catch (err) {
         console.error('Erro ao carregar estado:', err);
@@ -817,6 +944,8 @@
             const modal = document.getElementById('pinModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+          } else if (pendingUpdateModal) {
+            openUpdateModal(false);
           }
         }, 220);
       }
@@ -831,6 +960,7 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         showToast('Desbloqueado');
+        if (pendingUpdateModal) openUpdateModal(false);
       } else {
         err.classList.remove('hidden');
       }
@@ -1765,14 +1895,266 @@
         : '<div class="rounded-2xl surface-card p-4 text-xs text-slate-400 text-center">Nenhuma meta criada ainda.</div>';
 
       document.getElementById('profileNameInput').value = state.userName || '';
+      syncSystemNotifications();
+      renderNotificationsUI();
       renderHomeGoalsCarousel();
       renderCharts(receber, pagar, gastos, metas);
+    }
+
+    /* NOTIFICAÇÕES & CAIXA DE ATUALIZAÇÃO */
+    function pushNotification(title, body, type = 'alert', dedupeKey = '') {
+      if (!Array.isArray(state.notifications)) state.notifications = [];
+      if (dedupeKey && state.notifications.some(n => n.dedupeKey === dedupeKey)) return;
+      state.notifications.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        title,
+        body,
+        type,
+        dedupeKey,
+        read: false,
+        createdAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      });
+      if (state.notifications.length > 50) state.notifications.length = 50;
+      saveState();
+    }
+
+    function syncSystemNotifications() {
+      const prefs = state.notificationPrefs || DEFAULT_STATE.notificationPrefs;
+      const gastos = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const budget = Number(state.monthlyBudget) || 0;
+
+      if (prefs.budgetEnabled && budget > 0) {
+        const pct = Math.round((gastos / budget) * 100);
+        const threshold = Math.max(1, Math.min(100, Number(prefs.budgetThreshold) || 80));
+        if (pct >= threshold) {
+          pushNotification(
+            'Alerta de orçamento mensal',
+            `Você já utilizou ${pct}% do limite mensal (${formatBRL(gastos)} de ${formatBRL(budget)}).`,
+            'alert',
+            `budget-${budget}-${threshold}`
+          );
+        }
+      }
+
+      const pagarTotal = state.debts.filter(d => d.type === 'pagar' && !d.settled).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      if (prefs.debtPagarEnabled && pagarTotal > 0 && pagarTotal >= (Number(prefs.debtPagarMin) || 0)) {
+        pushNotification(
+          'Resumo: quanto eu devo',
+          `Você possui ${formatBRL(pagarTotal)} em dívidas pendentes para pagar.`,
+          'alert',
+          `debt-pagar-${pagarTotal}-${prefs.debtPagarMin || 0}`
+        );
+      }
+
+      const receberTotal = state.debts.filter(d => d.type === 'receber' && !d.settled).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      if (prefs.debtReceberEnabled && receberTotal > 0 && receberTotal >= (Number(prefs.debtReceberMin) || 0)) {
+        pushNotification(
+          'Resumo: quanto me devem',
+          `Há ${formatBRL(receberTotal)} pendentes para você receber.`,
+          'alert',
+          `debt-receber-${receberTotal}-${prefs.debtReceberMin || 0}`
+        );
+      }
+
+      if (prefs.goalPctEnabled) {
+        const goalThreshold = Math.max(1, Math.min(100, Number(prefs.goalPctThreshold) || 50));
+        state.goals.forEach(g => {
+          const target = Math.max(Number(g.target) || 1, 1);
+          const pct = Math.min(100, Math.round(((Number(g.saved) || 0) / target) * 100));
+          if (pct >= goalThreshold) {
+            pushNotification(
+              `Meta em ${pct}%`,
+              `A meta "${g.name}" atingiu ${pct}% (${formatBRL(g.saved)} de ${formatBRL(g.target)}).`,
+              'alert',
+              `goal-${g.id}-${goalThreshold}`
+            );
+          }
+        });
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      state.debts.filter(d => !d.settled && d.dueDate && d.dueDate <= todayStr).forEach(d => {
+        pushNotification(
+          d.dueDate < todayStr ? 'Dívida vencida' : 'Dívida vence hoje',
+          `${d.person} • ${formatBRL(d.amount)} (${d.type === 'receber' ? 'A receber' : 'A pagar'}).`,
+          'alert',
+          `due-${d.id}-${d.dueDate}`
+        );
+      });
+    }
+
+    function syncNotificationPrefsInputs() {
+      const prefs = state.notificationPrefs || DEFAULT_STATE.notificationPrefs;
+      const setChecked = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setChecked('prefDebtPagarEnabled', prefs.debtPagarEnabled);
+      setVal('prefDebtPagarMin', prefs.debtPagarMin ?? 0);
+      setChecked('prefDebtReceberEnabled', prefs.debtReceberEnabled);
+      setVal('prefDebtReceberMin', prefs.debtReceberMin ?? 0);
+      setChecked('prefGoalPctEnabled', prefs.goalPctEnabled);
+      setVal('prefGoalPctThreshold', prefs.goalPctThreshold ?? 50);
+      setChecked('prefBudgetEnabled', prefs.budgetEnabled);
+      setVal('prefBudgetThreshold', prefs.budgetThreshold ?? 80);
+    }
+
+    function saveNotificationPrefs() {
+      state.notificationPrefs = {
+        debtPagarEnabled: !!document.getElementById('prefDebtPagarEnabled')?.checked,
+        debtPagarMin: Math.max(0, Number(document.getElementById('prefDebtPagarMin')?.value) || 0),
+        debtReceberEnabled: !!document.getElementById('prefDebtReceberEnabled')?.checked,
+        debtReceberMin: Math.max(0, Number(document.getElementById('prefDebtReceberMin')?.value) || 0),
+        goalPctEnabled: !!document.getElementById('prefGoalPctEnabled')?.checked,
+        goalPctThreshold: Math.max(1, Math.min(100, Number(document.getElementById('prefGoalPctThreshold')?.value) || 50)),
+        budgetEnabled: !!document.getElementById('prefBudgetEnabled')?.checked,
+        budgetThreshold: Math.max(10, Math.min(100, Number(document.getElementById('prefBudgetThreshold')?.value) || 80))
+      };
+      saveState();
+      syncSystemNotifications();
+      renderNotificationsUI();
+      showToast('Preferências de notificação salvas');
+    }
+
+    function triggerNotificationsCheckNow() {
+      syncSystemNotifications();
+      renderNotificationsUI();
+      showToast('Alertas verificados');
+    }
+
+    function sendTestNotification() {
+      const prefs = state.notificationPrefs || DEFAULT_STATE.notificationPrefs;
+      const pagarTotal = state.debts.filter(d => d.type === 'pagar' && !d.settled).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const receberTotal = state.debts.filter(d => d.type === 'receber' && !d.settled).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const goalPct = prefs.goalPctThreshold ?? 50;
+      const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      pushNotification(
+        `Teste de notificação (${hora})`,
+        `Devo: ${formatBRL(pagarTotal)} • Me devem: ${formatBRL(receberTotal)} • Limiar metas: ${goalPct}%.`,
+        'alert',
+        ''
+      );
+
+      setNotifFilter('all');
+      renderNotificationsUI();
+      showToast('Notificação de teste enviada');
+    }
+
+    function checkAppUpdateOnEntry() {
+      if (state.lastSeenVersion !== APP_VERSION) {
+        pendingUpdateModal = true;
+        pushNotification(
+          `Atualização v${APP_VERSION}`,
+          UPDATE_CHANGELOG.notes.join(' • '),
+          'update',
+          `update-${APP_VERSION}`
+        );
+      }
+    }
+
+    function openUpdateModal(force = false) {
+      if (!force && state.lastSeenVersion === APP_VERSION) return;
+      const modal = document.getElementById('updateModal');
+      if (!modal) return;
+      document.getElementById('updateModalTitle').textContent = UPDATE_CHANGELOG.title;
+      document.getElementById('updateModalVersion').textContent = `Versão ${APP_VERSION} • Aplicativo atualizado`;
+      document.getElementById('updateModalNotes').innerHTML = UPDATE_CHANGELOG.notes.map(n => `<li>${n}</li>`).join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function dismissUpdateModal() {
+      const modal = document.getElementById('updateModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      pendingUpdateModal = false;
+      state.lastSeenVersion = APP_VERSION;
+      saveState();
+      renderNotificationsUI();
+    }
+
+    function toggleNotificationsModal(open) {
+      const modal = document.getElementById('notificationsModal');
+      if (!modal) return;
+      modal.classList.toggle('hidden', !open);
+      modal.classList.toggle('flex', open);
+      if (open) renderNotificationsUI();
+    }
+
+    function setNotifFilter(filter) {
+      notifFilter = filter;
+      document.querySelectorAll('.notif-filter-btn').forEach(btn => {
+        const active = btn.dataset.notifFilter === filter;
+        btn.className = active
+          ? 'notif-filter-btn px-2.5 py-1 rounded-full bg-[#1e2f73] text-white text-[11px] font-bold cursor-pointer'
+          : 'notif-filter-btn px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-white/10 text-[11px] font-semibold cursor-pointer';
+      });
+      const settingsPanel = document.getElementById('notifSettingsPanel');
+      const listBox = document.getElementById('notificationsList');
+      const isSettings = filter === 'settings';
+      if (settingsPanel) settingsPanel.classList.toggle('hidden', !isSettings);
+      if (listBox) listBox.classList.toggle('hidden', isSettings);
+      if (isSettings) syncNotificationPrefsInputs();
+      renderNotificationsUI();
+    }
+
+    function markNotificationRead(id) {
+      const n = (state.notifications || []).find(item => item.id === id);
+      if (!n) return;
+      n.read = true;
+      saveState();
+      renderNotificationsUI();
+    }
+
+    function markAllNotificationsRead() {
+      (state.notifications || []).forEach(n => { n.read = true; });
+      saveState();
+      renderNotificationsUI();
+      showToast('Todas as notificações marcadas como lidas');
+    }
+
+    function clearNotifications() {
+      state.notifications = [];
+      saveState();
+      renderNotificationsUI();
+      showToast('Notificações limpas');
+    }
+
+    function renderNotificationsUI() {
+      const list = state.notifications || [];
+      const unreadCount = list.filter(n => !n.read).length;
+      const badge = document.getElementById('notifBadge');
+      if (badge) {
+        badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+        badge.classList.toggle('hidden', unreadCount === 0);
+      }
+
+      const box = document.getElementById('notificationsList');
+      if (!box) return;
+      const filtered = list.filter(n => {
+        if (notifFilter === 'unread') return !n.read;
+        if (notifFilter === 'update') return n.type === 'update';
+        return true;
+      });
+
+      box.innerHTML = filtered.length
+        ? filtered.map(n => `
+            <div onclick="markNotificationRead(${n.id})" class="rounded-2xl p-3 border cursor-pointer transition ${n.read ? 'bg-slate-100/60 dark:bg-white/[0.03] border-slate-200/60 dark:border-white/5 opacity-75' : 'bg-indigo-500/10 dark:bg-indigo-500/15 border-indigo-400/30'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold truncate">${n.type === 'update' ? '✨ ' : '🔔 '}${n.title}</span>
+                <span class="text-[10px] text-slate-400 shrink-0">${n.createdAt || ''}</span>
+              </div>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${n.body}</p>
+            </div>`).join('')
+        : '<div class="rounded-2xl bg-slate-100/70 dark:bg-white/5 p-5 text-center text-slate-400">Nenhuma notificação por aqui.</div>';
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
       applyViewMode();
       injectChromeManifest();
+      checkAppUpdateOnEntry();
       renderAll();
     });
 
